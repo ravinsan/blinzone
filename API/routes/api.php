@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Admin\PermissionController;
 use App\Http\Controllers\Api\Admin\CategoryController;
 use App\Http\Controllers\Api\Admin\CountryController;
 use App\Http\Controllers\Api\Admin\ServiceController;
+use App\Http\Controllers\Api\Admin\SeoPageController;
 use App\Http\Controllers\Api\Admin\EnquiryController;
 use App\Http\Controllers\Api\Admin\VendorController;
 use App\Http\Controllers\Api\Admin\SliderController;
@@ -146,6 +147,7 @@ Route::prefix('admin')->group(function () {
             'permissions'        => PermissionController::class,
             'roles'              => RoleController::class,
             'users'              => UserController::class,
+            'seo-pages'          => SeoPageController::class,
         ]);
 
         /* Menu */

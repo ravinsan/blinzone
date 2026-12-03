@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Controller;
+use App\Models\SEO;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
@@ -89,7 +90,7 @@ class ServiceController extends Controller
         }
 
         $service = Service::create($data);
-
+        SEO::createForPage($service->id, 2);
         return $this->successResponse(
             $service->load(['vendor', 'category', 'subcategory', 'unit']),
             'Service created successfully.',

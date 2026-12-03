@@ -9,6 +9,7 @@ use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Models\Category;
+use App\Models\SEO;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class CategoryController extends Controller
@@ -134,6 +135,7 @@ class CategoryController extends Controller
                 'status'      => $request->has('status')
                     ? $request->status
                     : true,
+                'order_no'     => $request->order_no ?? null,
                 'created_by'  => $request->user()->id,
                 'updated_by'  => $request->user()->id,
             ];
@@ -145,6 +147,8 @@ class CategoryController extends Controller
             }
 
             $category = Category::create($data);
+
+            SEO::createForPage($category->id, 1);
 
             Log::info('Category Created', [
                 'category_id' => $category->id,
@@ -223,6 +227,7 @@ class CategoryController extends Controller
                 'name'        => $request->name,
                 'parent_id'   => $request->parent_id,
                 'description' => $request->description,
+                'order_no'     => $request->order_no ?? null,
                 'updated_by'  => $request->user()->id,
             ];
 

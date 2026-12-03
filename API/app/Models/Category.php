@@ -17,6 +17,7 @@ class Category extends Model
         'parent_id',
         'image',
         'description',
+        'order_no',
         'status',
         'created_by',
         'updated_by'

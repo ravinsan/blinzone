@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class SEO extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'page_id',
         'page_type',
@@ -15,4 +16,12 @@ class SEO extends Model
         'meta_keyword',
         'meta_description'
     ];
+
+    public static function createForPage(int $pageId, int $pageType): self
+    {
+        return static::create([
+            'page_id' => $pageId,
+            'page_type' => $pageType,
+        ]);
+    }
 }
