@@ -19,12 +19,24 @@ class FrontendController extends Controller
         $parent_categories = Category::select('id', 'name', 'slug', 'parent_id', 'image', 'order_no')
             ->with([
                 'subcategory:id,name,slug,image,description,parent_id',
-                'services:id,category_id,subcategory_id,name,slug,short_description,image',
+                'services' => function ($query) {
+                    $query->select('id', 'category_id', 'subcategory_id', 'name', 'slug', 'short_description', 'image')
+                        ->where('status', 1)
+                        ->where('is_verified', 1);
+                },
             ])
-            ->withCount('services')
+            ->withCount([
+                'services' => function ($query) {
+                    $query->where('status', 1)
+                        ->where('is_verified', 1);
+                },
+            ])
             ->where('status', 1)
             ->where('parent_id', 0)
-            ->whereHas('services')
+            ->whereHas('services', function ($query) {
+                $query->where('status', 1)
+                    ->where('is_verified', 1);
+            })
             ->orderBy('parent_id', 'asc')
             ->get();
 
@@ -43,12 +55,19 @@ class FrontendController extends Controller
             ], 404);
         }
 
-        $subcategories = Category::with('subcategoryServices:id,category_id,subcategory_id,name,slug,description,image','parent:id,name,slug')->select('id', 'name', 'slug', 'parent_id', 'image', 'description', 'order_no', 'status')
-                            ->where('parent_id', $category->id)
-                            ->where('status', 1)
-                            // ->whereHas('services')
-                            ->orderBy('order_no', 'asc')
-                            ->get();
+        $subcategories = Category::select('id', 'name', 'slug', 'parent_id', 'image', 'description', 'order_no', 'status')
+            ->with([
+                'subcategoryServices' => function ($query) {
+                    $query->select('id', 'category_id', 'subcategory_id', 'name', 'slug', 'description', 'image')
+                        ->where('status', 1)
+                        ->where('is_verified', 1);
+                },
+                'parent:id,name,slug',
+            ])
+            ->where('parent_id', $category->id)
+            ->where('status', 1)
+            ->orderBy('order_no', 'asc')
+            ->get();
 
         return response()->json([
             'success' => true,
@@ -62,6 +81,7 @@ class FrontendController extends Controller
         $service = Service::select('id', 'category_id', 'subcategory_id', 'name', 'slug', 'short_description', 'description', 'image')
             ->where('slug', $serviceSlug)
             ->where('status', 1)
+            ->where('is_verified', 1)
             ->first();
 
         if (!$service) {
@@ -81,11 +101,13 @@ class FrontendController extends Controller
                 'services' => function ($query) {
                     $query->select('id', 'category_id', 'name')
                         ->where('status', 1)
+                        ->where('is_verified', 1)
                         ->orderBy('name', 'asc');
                 },
             ])
             ->whereHas('services', function ($query) {
-                $query->where('status', 1);
+                $query->where('status', 1)
+                    ->where('is_verified', 1);
             })
             ->orderBy('name', 'asc')
             ->get();
