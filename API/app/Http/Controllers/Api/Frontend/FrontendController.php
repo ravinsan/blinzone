@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Http\Controllers\Api\Frontend;
+
+use App\Http\Controllers\Controller;
+use App\Traits\ApiResponseTrait;
+use Illuminate\Http\Request;
+use App\Models\Category;
+use App\Models\Enquiry;
+use App\Models\Service;
+use Illuminate\Support\Facades\DB;
+
+class FrontendController extends Controller
+{
+    use ApiResponseTrait;
+
+    public function categories()
+    {
+        $parent_categories = Category::select('id', 'name', 'slug', 'parent_id', 'image', 'order_no')
+            ->with([
+                'subcategory:id,name,slug,image,description,parent_id',
+                'services:id,category_id,subcategory_id,name,slug,short_description,image',
+            ])
+            ->withCount('services')
+            ->where('status', 1)
+            ->where('parent_id', 0)
+            ->whereHas('services')
+            ->orderBy('parent_id', 'asc')
+            ->get();
+
+        
+        return $this->successResponse($parent_categories, 'Categories retrieved successfully.');
+    }
+
+    public function subcategories($slug)
+    {
+        $category = Category::select('id', 'name', 'slug')->where('slug', $slug)->where('status', 1)->first();
+
+        if (!$category) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Category not found'
+            ], 404);
+        }
+
+        $subcategories = Category::with('subcategoryServices:id,category_id,subcategory_id,name,slug,description,image','parent:id,name,slug')->select('id', 'name', 'slug', 'parent_id', 'image', 'description', 'order_no', 'status')
+                            ->where('parent_id', $category->id)
+                            ->where('status', 1)
+                            // ->whereHas('services')
+                            ->orderBy('order_no', 'asc')
+                            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $subcategories
+        ]);
+        return $this->successResponse($subcategories, 'Subcategories retrieved successfully.');
+    }
+
+    public function services($serviceSlug)
+    {
+        $service = Service::select('id', 'category_id', 'subcategory_id', 'name', 'slug', 'short_description', 'description', 'image')
+            ->where('slug', $serviceSlug)
+            ->where('status', 1)
+            ->first();
+
+        if (!$service) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Service not found'
+            ], 404);
+        }
+
+        return $this->successResponse($service, 'Service retrieved successfully.');
+    }
+
+    public function serviceList()
+    {
+        $categories = Category::select('id', 'name')
+            ->with([
+                'services' => function ($query) {
+                    $query->select('id', 'category_id', 'name')
+                        ->where('status', 1)
+                        ->orderBy('name', 'asc');
+                },
+            ])
+            ->whereHas('services', function ($query) {
+                $query->where('status', 1);
+            })
+            ->orderBy('name', 'asc')
+            ->get();
+
+        return $this->successResponse($categories, 'Services retrieved successfully.');
+    }
+
+    public function states($countryId)
+    {
+        $states = DB::table('states')
+            ->select('id', 'name')
+            ->where('country_id', $countryId)
+            ->orderBy('name', 'asc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $states
+        ]);
+    }
+
+    public function cities($stateId)
+    {
+        $cities = DB::table('cities')
+            ->select('id', 'name')
+            ->where('state_id', $stateId)
+            ->orderBy('name', 'asc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $cities
+        ]);
+    }
+
+    public function enquiry(Request $request)
+    {
+        $data = $request->all();
+        $request->validate([
+            'service_id' => 'required|integer|exists:services,id',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone' => 'required|string|max:20',
+            'address' => 'nullable|string|max:255',
+            'pincode' => 'nullable|string|max:6',
+            'state_id' => 'nullable|integer|exists:states,id',
+            'city_id' => 'nullable|integer|exists:cities,id',
+        ]);
+
+        // Create a new enquiry record
+        $data['country_id'] = 76; // Assuming country_id is always 76 for India
+        $data['description'] = $request->input('message', null); // Optional description field  
+        $enquiry = Enquiry::create($data);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Enquiry submitted successfully.',
+            'data' => $enquiry
+        ]);
+    }
+}

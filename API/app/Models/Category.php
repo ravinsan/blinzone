@@ -46,4 +46,9 @@ class Category extends Model
     {
         return $this->hasMany(Service::class);
     }
+
+    public function subcategoryServices()
+    {
+        return $this->hasMany(Service::class, 'subcategory_id');
+    }
 }

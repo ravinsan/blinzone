@@ -17,6 +17,7 @@ return [
     */
 
     'name' => env('APP_NAME', 'Laravel'),
+    'frontend_api_token' => env('FRONTEND_API_TOKEN'),
 
     /*
     |--------------------------------------------------------------------------

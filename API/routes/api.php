@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Admin\VendorBankDetailController;
 use App\Http\Controllers\Api\Admin\VendorAddressController;
 use App\Http\Controllers\Api\Admin\DeliveryZoneController;
+use App\Http\Controllers\Api\Frontend\FrontendController;
 use App\Http\Controllers\Api\Admin\PermissionController;
 use App\Http\Controllers\Api\Admin\CategoryController;
 use App\Http\Controllers\Api\Admin\CountryController;
@@ -16,12 +17,13 @@ use App\Http\Controllers\Api\Admin\AdminController;
 use App\Http\Controllers\Api\Admin\AuthController;
 use App\Http\Controllers\Api\Admin\CityController;
 use App\Http\Controllers\Api\Admin\UnitController;
+use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\Admin\MenuController;
 use App\Http\Controllers\Api\Admin\RoleController;
-use App\Http\Controllers\Api\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 
+// Admin API Routes
 Route::prefix('admin')->group(function () {
 
     Route::post('/login', [AuthController::class, 'login']);
@@ -167,3 +169,17 @@ Route::prefix('admin')->group(function () {
     });
 
 });
+
+// Frontend API Routes
+Route::prefix('frontend')->group(function () {
+    Route::middleware('frontend.api')->group(function () {
+
+        Route::get('/categories', [FrontendController::class, 'categories']);
+        Route::get('/subcategories/{catslug}', [FrontendController::class, 'subcategories']);
+        Route::get('/services/{serviceSlug}', [FrontendController::class, 'services']);
+        Route::get('/service-list', [FrontendController::class, 'serviceList']);
+        Route::get('/states/{countryId}', [FrontendController::class, 'states']);
+        Route::get('/cities/{stateId}', [FrontendController::class, 'cities']);
+        Route::post('/enquiry', [FrontendController::class, 'enquiry']);
+    });
+});    
