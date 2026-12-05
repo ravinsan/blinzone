@@ -130,7 +130,7 @@ class CategoryController extends Controller
 
             $data = [
                 'name'        => $request->name,
-                'parent_id'   => $request->parent_id,
+                'parent_id'   => !empty($request->parent_id) ? $request->parent_id : 0,
                 'description' => $request->description,
                 'status'      => $request->has('status')
                     ? $request->status
@@ -225,7 +225,7 @@ class CategoryController extends Controller
 
             $data = [
                 'name'        => $request->name,
-                'parent_id'   => $request->parent_id,
+                'parent_id'   => !empty($request->parent_id) ? $request->parent_id : 0,
                 'description' => $request->description,
                 'order_no'     => $request->order_no ?? null,
                 'updated_by'  => $request->user()->id,
@@ -368,5 +368,20 @@ class CategoryController extends Controller
 
             throw $e;
         }
+    }
+
+    public function parentCategories()
+    {
+        $parentCategories = Category::where('parent_id', 0)
+            ->where('status', 1)
+            ->select('id', 'name')
+            ->orderBy('name', 'asc')
+            ->get();
+
+
+        return $this->successResponse(
+            $parentCategories,
+            'Parent categories fetched successfully.'
+        );
     }
 }

@@ -21,7 +21,6 @@ class Service extends Model
         'price',
         'max_price',
         'image',
-        'experience',
         'service_area',
         'pincode',
         'attributes',

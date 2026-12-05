@@ -43,6 +43,7 @@ Route::prefix('admin')->group(function () {
             Route::get('/{id}/status', [CategoryController::class, 'changeStatus']); 
             Route::get('/sub-categories/{id}', [CategoryController::class, 'subCategories']);
         });
+            Route::get('/parent-categories', [CategoryController::class, 'parentCategories']);
 
         // Unit
         Route::prefix('units')->group(function () 

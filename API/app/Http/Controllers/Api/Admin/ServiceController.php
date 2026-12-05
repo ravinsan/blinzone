@@ -75,7 +75,6 @@ class ServiceController extends Controller
         $data['subcategory_id'] = $request->subcategory_id ?? 0;
         $data['price'] = $request->price ?? 0;
         $data['max_price'] = $request->max_price ?? 0;
-        $data['experience'] = $request->experience ?? null;
         $data['service_area'] = $request->service_area ?? null;
         $data['pincode'] = $request->pincode ?? null;
         $data['attributes'] = $request->attributes ?? null;
@@ -137,7 +136,10 @@ class ServiceController extends Controller
             'short_description'  => 'sometimes|nullable|string|max:500',
             'description'        => 'sometimes|nullable|string',
             'image'              => 'sometimes|nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'status'             => 'sometimes|boolean'
+            'status'             => 'sometimes|boolean',
+            'service_area'        => 'sometimes|nullable|string',
+            'pincode'            => 'sometimes|nullable|string',
+            'is_verified'        => 'sometimes|boolean',
         ]);
 
         unset($data['image']);

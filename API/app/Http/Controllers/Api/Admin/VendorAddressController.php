@@ -159,6 +159,7 @@ class VendorAddressController extends Controller
                 'city_id' => 'nullable|exists:cities,id',
                 'delivery_zone_id' => 'nullable|exists:delivery_zones,id',
                 'pan_number' => 'nullable|string|max:50',
+                'fssai_expiry_date' => 'nullable|date',
                 'status' => 'nullable|boolean',
             ]);
 
@@ -172,10 +173,8 @@ class VendorAddressController extends Controller
                         'fssai_number', 'fssai_expiry_date', 'status'
                     ] as $field) {
                         if ($request->has($field)) {
-                            $data[$field] = $field === 'fssai_expiry_date'
-                                ? ($request->filled($field)
-                                    ? \Carbon\Carbon::createFromFormat('d-m-Y', $request->input($field))->format('Y-m-d')
-                                    : null)
+                            $data[$field] = $field === 'fssai_expiry_date' && $request->filled($field)
+                                ? date('Y-m-d', strtotime($request->input($field)))
                                 : $request->input($field);
                         }
                     }
