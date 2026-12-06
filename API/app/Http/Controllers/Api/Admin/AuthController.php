@@ -46,44 +46,136 @@ class AuthController extends Controller
     
     /** * Logout */ 
     public function logout(Request $request)
-{
-    try {
+    {
+        try {
 
-        $user = $request->user();
+            $user = $request->user();
 
-        if (!$user) {
-            return $this->errorResponse(
-                'Unauthorized. Please login first.',
-                401
+            if (!$user) {
+                return $this->errorResponse(
+                    'Unauthorized. Please login first.',
+                    401
+                );
+            }
+
+            $token = $user->currentAccessToken();
+
+            if ($token) {
+                $token->delete();
+            }
+
+            Log::info('API Logout Successful', [
+                'user_id' => $user->id,
+                'ip'      => $request->ip(),
+            ]);
+
+            return $this->successResponse(
+                null,
+                'Logout successful.'
             );
+
+        } catch (\Throwable $e) {
+
+            Log::error('API Logout Exception', [
+                'user_id' => optional($request->user())->id,
+                'message' => $e->getMessage(),
+                'file'    => $e->getFile(),
+                'line'    => $e->getLine(),
+            ]);
+
+            throw $e;
         }
-
-        $token = $user->currentAccessToken();
-
-        if ($token) {
-            $token->delete();
-        }
-
-        Log::info('API Logout Successful', [
-            'user_id' => $user->id,
-            'ip'      => $request->ip(),
-        ]);
-
-        return $this->successResponse(
-            null,
-            'Logout successful.'
-        );
-
-    } catch (\Throwable $e) {
-
-        Log::error('API Logout Exception', [
-            'user_id' => optional($request->user())->id,
-            'message' => $e->getMessage(),
-            'file'    => $e->getFile(),
-            'line'    => $e->getLine(),
-        ]);
-
-        throw $e;
     }
-}
+
+    public function updateProfile(Request $request)
+    {
+        try {
+            $user = $request->user();
+
+            if (!$user) {
+                return $this->errorResponse(
+                    'Unauthorized. Please login first.',
+                    401
+                );
+            }
+
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'mobile' => 'required|string|max:20',
+            ]);
+
+            $user->update($request->only(['name', 'mobile']));
+
+            Log::info('API Profile Updated', [
+                'user_id' => $user->id,
+                'ip'      => $request->ip(),
+            ]);
+
+            return $this->successResponse(
+                $user,
+                'Profile updated successfully.'
+            );
+
+        } catch (\Throwable $e) {
+
+            Log::error('API Update Profile Exception', [
+                'user_id' => optional($request->user())->id,
+                'message' => $e->getMessage(),
+                'file'    => $e->getFile(),
+                'line'    => $e->getLine(),
+            ]);
+
+            throw $e;
+        }
+    }
+
+    public function changePassword(Request $request)
+    {
+        try {
+            $user = $request->user();
+
+            if (!$user) {
+                return $this->errorResponse(
+                    'Unauthorized. Please login first.',
+                    401
+                );
+            }
+
+            $request->validate([
+                'current_password' => 'required|string',
+                'new_password' => 'required|string|min:8|confirmed',
+            ]);
+
+            if (!Hash::check($request->current_password, $user->password)) {
+                return $this->errorResponse(
+                    'Current password is incorrect.',
+                    400
+                );
+            }
+
+            $user->password = Hash::make($request->new_password);
+            $user->save();
+
+            Log::info('API Password Changed', [
+                'user_id' => $user->id,
+                'ip'      => $request->ip(),
+            ]);
+
+            return $this->successResponse(
+                null,
+                'Password changed successfully.'
+            );
+
+        } catch (\Throwable $e) {
+
+            Log::error('API Change Password Exception', [
+                'user_id' => optional($request->user())->id,
+                'message' => $e->getMessage(),
+                'file'    => $e->getFile(),
+                'line'    => $e->getLine(),
+            ]);
+
+            throw $e;
+        }
+    }
 }

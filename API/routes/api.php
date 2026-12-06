@@ -31,7 +31,9 @@ Route::prefix('admin')->group(function () {
 
     Route::middleware('api.auth')->group(function () {
         Route::get('/profile', [AuthController::class, 'profile']);
+        Route::post('/profile', [AuthController::class, 'updateProfile']);
         Route::post('/logout', [AuthController::class, 'logout']);
+        Route::post("/change-password", [AuthController::class, 'changePassword']);
 
         //Category
         Route::prefix('categories')->group(function () 
@@ -166,11 +168,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/permissions/status/{id}', [PermissionController::class, 'statusChange'])->name('permissions.status');
 
         /* User */
-        Route::get('/users/status/{id}', [UserController::class, 'statusChange'])->name('users.status');
-
-        /* Change Password */
-        Route::get('/change-password', [AdminController::class, 'changPassword'])->name('change.password');
-        Route::post("/update-password", [AdminController::class, 'updatePassword'])->name('password.update');
+        Route::get('/users/status/{id}', [UserController::class, 'statusChange'])->name('users.status');        
 
     });
 
