@@ -47,6 +47,12 @@ class Category extends Model
         return $this->hasMany(Service::class);
     }
 
+    public function seo()
+    {
+        return $this->hasOne(SEO::class, 'page_id')
+            ->where('page_type', 1);
+    }
+
     public function subcategoryServices()
     {
         return $this->hasMany(Service::class, 'subcategory_id');

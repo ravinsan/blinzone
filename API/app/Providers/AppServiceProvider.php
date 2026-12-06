@@ -14,6 +14,8 @@ use App\Repository\User\UserRepository;
 use App\Repository\User\UserInterface;
 use App\Repository\Seo\SeoRepository;
 use App\Repository\Seo\SeoInterface;
+use App\Repository\Page\PageRepository;
+use App\Repository\Page\PageInterface;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
 		$this->app->bind(PermissionInterface::class,PermissionRepository::class);
 		$this->app->bind(UserInterface::class,UserRepository::class);
 		$this->app->bind(SeoInterface::class,SeoRepository::class);
+		$this->app->bind(PageInterface::class,PageRepository::class);
     }
 
     /**

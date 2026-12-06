@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\Admin\UnitController;
 use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\Admin\MenuController;
 use App\Http\Controllers\Api\Admin\RoleController;
+use App\Http\Controllers\Api\Admin\PageController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -151,7 +152,11 @@ Route::prefix('admin')->group(function () {
             'roles'              => RoleController::class,
             'users'              => UserController::class,
             'seo-pages'          => SeoPageController::class,
+            'pages'              => PageController::class,
         ]);
+
+        /* Static Pages*/
+        Route::get('pages/status/{id}', [PageController::class, 'changeStatus'])->name('pages.status');
 
         /* Menu */
         Route::get('/menus/status/{id}', [MenuController::class, 'statusChange'])->name('menus.status');
@@ -182,5 +187,6 @@ Route::prefix('frontend')->group(function () {
         Route::get('/states/{countryId}', [FrontendController::class, 'states']);
         Route::get('/cities/{stateId}', [FrontendController::class, 'cities']);
         Route::post('/enquiry', [FrontendController::class, 'enquiry']);
+        Route::get('/seo-page/{slug}', [FrontendController::class, 'seoPage']);
     });
 });    

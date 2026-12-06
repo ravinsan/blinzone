@@ -9,10 +9,11 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Permission;
 use App\Models\Menu;
+use App\Traits\ApiResponseTrait;
 
 class PermissionController extends Controller
 {
-
+    use ApiResponseTrait;
     Protected $permission;
     public function __construct(PermissionInterface $permission)
     {
@@ -39,6 +40,7 @@ class PermissionController extends Controller
     {
         $data = $request->all();
         $data['created_by'] = Auth::user()->id;
+        $data['updated_by'] = Auth::user()->id;
         $sh = $this->permission->store($data);  
 
         if($sh) {

@@ -7,6 +7,7 @@ use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
 use App\Models\Category;
 use App\Models\Enquiry;
+use App\Models\SEO;
 use App\Models\Service;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +20,7 @@ class FrontendController extends Controller
         $parent_categories = Category::select('id', 'name', 'slug', 'parent_id', 'image', 'order_no')
             ->with([
                 'subcategory:id,name,slug,image,description,parent_id',
+                'seo:id,page_id,meta_title,meta_keyword,meta_description',
                 'services' => function ($query) {
                     $query->select('id', 'category_id', 'subcategory_id', 'name', 'slug', 'short_description', 'image')
                         ->where('status', 1)
@@ -79,6 +81,7 @@ class FrontendController extends Controller
     public function services($serviceSlug)
     {
         $service = Service::select('id', 'category_id', 'subcategory_id', 'name', 'slug', 'short_description', 'description', 'image')
+            ->with('seo:id,page_id,meta_title,meta_keyword,meta_description')
             ->where('slug', $serviceSlug)
             ->where('status', 1)
             ->where('is_verified', 1)
@@ -167,5 +170,22 @@ class FrontendController extends Controller
             'message' => 'Enquiry submitted successfully.',
             'data' => $enquiry
         ]);
+    }
+
+    public function seoPage($slug)
+    {
+        $seoPage = SEO::select('meta_title', 'meta_keyword', 'meta_description')
+            ->where('slug', $slug)
+            ->where('page_type', 0)
+            ->first();
+
+        if (!$seoPage) {
+            return response()->json([
+                'success' => false,
+                'message' => 'SEO page not found'
+            ], 404);
+        }
+
+        return $this->successResponse($seoPage, 'SEO page retrieved successfully.');
     }
 }

@@ -9,10 +9,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Menu;
+use App\Traits\ApiResponseTrait;
 
 class MenuController extends Controller
 {
 
+    use ApiResponseTrait;
     Protected $menu;
     public function __construct(MenuInterface $menu)
     {

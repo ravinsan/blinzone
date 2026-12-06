@@ -66,4 +66,10 @@ class Service extends Model
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
+
+    public function seo()
+    {
+        return $this->hasOne(SEO::class, 'page_id')
+            ->where('page_type', 2);
+    }
 }
