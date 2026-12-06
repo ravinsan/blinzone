@@ -188,5 +188,6 @@ Route::prefix('frontend')->group(function () {
         Route::get('/cities/{stateId}', [FrontendController::class, 'cities']);
         Route::post('/enquiry', [FrontendController::class, 'enquiry']);
         Route::get('/seo-page/{slug}', [FrontendController::class, 'seoPage']);
+        Route::get('/pages/{slug}', [FrontendController::class, 'page']);
     });
 });    

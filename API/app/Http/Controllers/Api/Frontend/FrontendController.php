@@ -17,12 +17,19 @@ class FrontendController extends Controller
 
     public function categories()
     {
-        $parent_categories = Category::select('id', 'name', 'slug', 'parent_id', 'image', 'order_no')
+        $parent_categories = Category::select('id', 'name', 'slug', 'parent_id', 'image', 'description', 'order_no')
             ->with([
-                'subcategory:id,name,slug,image,description,parent_id',
+                'subcategory' => function ($query) {
+                    $query->select('id', 'name', 'slug', 'image', 'description', 'parent_id')
+                        ->whereHas('subcategoryServices', function ($query) {
+                            $query->where('status', 1)
+                                ->where('is_verified', 1);
+                        });
+                },
                 'seo:id,page_id,meta_title,meta_keyword,meta_description',
                 'services' => function ($query) {
                     $query->select('id', 'category_id', 'subcategory_id', 'name', 'slug', 'short_description', 'image')
+                        ->with('subcategory:id,name')
                         ->where('status', 1)
                         ->where('is_verified', 1);
                 },
@@ -187,5 +194,28 @@ class FrontendController extends Controller
         }
 
         return $this->successResponse($seoPage, 'SEO page retrieved successfully.');
+    }
+
+    public function page($slug)
+    {
+        $page = DB::table('pages')
+            ->select('id', 'title', 'slug', 'image', 'status', 'short_description', 'description', 'long_description')
+            ->where('slug', $slug)
+            ->where('status', 1)
+            ->first();
+
+        if (!$page) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Page not found'
+            ], 404);
+        }
+
+        $page->seo = SEO::select('meta_title', 'meta_keyword', 'meta_description')
+            ->where('page_id', $page->id)
+            ->where('page_type', 0)
+            ->first();
+
+        return $this->successResponse($page, 'Page retrieved successfully.');
     }
 }
