@@ -46,11 +46,46 @@ class FrontendController extends Controller
                 $query->where('status', 1)
                     ->where('is_verified', 1);
             })
-            ->orderBy('parent_id', 'asc')
+            ->orderBy('order_no', 'asc')
             ->get();
 
         
         return $this->successResponse($parent_categories, 'Categories retrieved successfully.');
+    }
+
+    public function categoryWithServices()
+    {
+        $categories = Category::select('id', 'name', 'slug', 'image', 'description')
+            ->where('status', 1)
+            ->whereHas('services', function ($query) {
+                $query->where('status', 1)
+                    ->where('is_verified', 1);
+            })
+            ->orderBy('order_no', 'asc')
+            ->limit(8)
+            ->get();
+
+        foreach ($categories as $category) {
+            $category->setRelation('services', Service::select('name', 'slug', 'image')
+                ->where('category_id', $category->id)
+                ->where('status', 1)
+                ->where('is_verified', 1)
+                ->limit(10)
+                ->get());
+        }
+
+        return $this->successResponse($categories, 'Categories with services retrieved successfully.');
+    }
+
+    public function categoryNameList()
+    {
+        $categories = Category::select('id', 'name')
+            ->where('status', 1)
+            ->where('parent_id', 0)
+            ->orderBy('order_no', 'asc')
+            ->get();
+
+        return $this->successResponse($categories, 'Category name list retrieved successfully.');
     }
 
     public function subcategories($slug)

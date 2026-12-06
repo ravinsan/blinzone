@@ -181,6 +181,8 @@ Route::prefix('frontend')->group(function () {
     Route::middleware('frontend.api')->group(function () {
 
         Route::get('/categories', [FrontendController::class, 'categories']);
+        Route::get('/category-with-services', [FrontendController::class, 'categoryWithServices']);
+        Route::get('/category-name-list', [FrontendController::class, 'categoryNameList']);
         Route::get('/subcategories/{catslug}', [FrontendController::class, 'subcategories']);
         Route::get('/services/{serviceSlug}', [FrontendController::class, 'services']);
         Route::get('/service-list', [FrontendController::class, 'serviceList']);
