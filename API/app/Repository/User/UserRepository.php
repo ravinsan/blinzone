@@ -8,8 +8,7 @@ class UserRepository implements UserInterface{
 
     public function getAll()
     {
-        return User::orderBy('id', 'desc')->get();
-        //return User::where('id', '<>', 1)->orderBy('id', 'desc')->get();
+        return User::with('role:id,name')->orderBy('id', 'desc')->get();
     }
 
     public function store($data)
@@ -21,8 +20,11 @@ class UserRepository implements UserInterface{
 
     public function find($id)
     {
-        $edit = User::find($id);
-        
+        $edit = User::with('role:id,name')->find($id);
+        if($edit == null)
+        {
+            return false;
+        }
         return $edit;
     }
 
@@ -36,6 +38,18 @@ class UserRepository implements UserInterface{
     public function delete($id)
     {
         $delete = User::find($id);
+        if($delete == null)
+        {
+            return false;
+        }
+        if($delete->profile_picture != null)
+        {
+            $image_path = public_path().'/user/profile/'.$delete->profile_picture;
+            if(file_exists($image_path))
+            {
+                unlink($image_path);
+            }
+        }
         $delete = $delete->delete();
         return $delete;
     }

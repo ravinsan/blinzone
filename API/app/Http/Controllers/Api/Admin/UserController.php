@@ -9,12 +9,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use App\Models\User;
 use App\Models\Role;
+use App\Traits\ApiResponseTrait;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 
 class UserController extends Controller
 {
+    use ApiResponseTrait;
     Protected $user;
     public function __construct(UserInterface $user)
     {
@@ -39,7 +41,7 @@ class UserController extends Controller
             $file = $request->file('profile_picture');
             $filename = $file->getClientOriginalName();
             $extesion = $file->getClientOriginalExtension();
-            if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png')
+            if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
             {
                 $image = uniqid().$filename;
                 $destinationPath = public_path('/user/profile/');
@@ -47,7 +49,7 @@ class UserController extends Controller
             }
             else
             {
-                return redirect()->back()->with(['fail' => 'Image Extension is not valid, Please upload the jpg, jpeg and png file only.']);
+                return $this->errorResponse('Image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
             }
         }
 
@@ -75,6 +77,11 @@ class UserController extends Controller
         $reporntings    = Role::where('status',1)->whereIn('id', explode(",",$roporting_head))->get();
         $reportingusers          = User::where('status',1)->where('role_id', $User->reporting_head_id)->get();
         $data = ['User'=>$User, 'roles'=>$roles, 'roporting_head'=>$roporting_head, 'reporntings'=>$reporntings, 'reportingusers'=>$reportingusers];
+
+        if($User == null)
+        {
+            return $this->errorResponse('User not found.', 404);
+        }
         return $this->successResponse($User, 'User retrieved successfully.');
     }
 
@@ -86,7 +93,7 @@ class UserController extends Controller
 
 
         $image = '';
-        $data = $request->all();
+        $data = Arr::except($request->all(), ['email']);
 
         if($request->hasFile('profile_picture'))
         {
@@ -99,7 +106,7 @@ class UserController extends Controller
             $file = $request->file('profile_picture');
             $filename = $file->getClientOriginalName();
             $extesion = $file->getClientOriginalExtension();
-            if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png')
+            if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
             {
                 $image = uniqid().$filename;
                 $destinationPath = public_path('/user/profile/');
@@ -107,7 +114,7 @@ class UserController extends Controller
             }
             else
             {
-                return $this->errorResponse('Image Extension is not valid, Please upload the jpg, jpeg and png file only.', 400);
+                return $this->errorResponse('Image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
             }
         }else{
             $imagenull = User::where('id', $User->id)->value('profile_picture');

@@ -146,6 +146,7 @@ Route::prefix('admin')->group(function () {
             Route::get('/{id}', [EnquiryController::class, 'show']);
             Route::post('/{id}', [EnquiryController::class, 'update']);
             Route::delete('/{id}', [EnquiryController::class, 'destroy']);
+            Route::get('/status/{id}/{status}', [EnquiryController::class, 'changeStatus']);
         });
 
         Route::resources([
@@ -158,17 +159,17 @@ Route::prefix('admin')->group(function () {
         ]);
 
         /* Static Pages*/
-        Route::get('pages/status/{id}', [PageController::class, 'changeStatus'])->name('pages.status');
+        Route::get('pages/status/{id}', [PageController::class, 'changeStatus']);
 
         /* Menu */
-        Route::get('/menus/status/{id}', [MenuController::class, 'statusChange'])->name('menus.status');
-        Route::post('/menus/sub-menu', [MenuController::class, 'fetchSubmenu'])->name('menus.submenu');
+        Route::post('/menus/parent-menu', [MenuController::class, 'fetchParentMenu']);
+        Route::get('/menus/sub-menu/{menu_id}', [MenuController::class, 'fetchSubmenu']);
 
         /* Permission */
-        Route::get('/permissions/status/{id}', [PermissionController::class, 'statusChange'])->name('permissions.status');
+        Route::get('/permissions/status/{id}', [PermissionController::class, 'statusChange']);
 
         /* User */
-        Route::get('/users/status/{id}', [UserController::class, 'statusChange'])->name('users.status');        
+        Route::get('/users/status/{id}', [UserController::class, 'statusChange']);        
 
     });
 
@@ -189,5 +190,6 @@ Route::prefix('frontend')->group(function () {
         Route::post('/enquiry', [FrontendController::class, 'enquiry']);
         Route::get('/seo-page/{slug}', [FrontendController::class, 'seoPage']);
         Route::get('/pages/{slug}', [FrontendController::class, 'page']);
+        Route::get('/search-services', [FrontendController::class, 'searchServices']);
     });
 });    

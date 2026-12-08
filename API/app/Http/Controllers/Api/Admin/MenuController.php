@@ -61,12 +61,21 @@ class MenuController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Menu  $menu
+     * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show(Menu $menu)
+    public function show($id)
     {
+        $menu = $this->menu->find($id);
+        if(!$menu) {
+            return $this->errorResponse('Menu not found.', 404);
+        }
+
         $records = $this->menu->getall(); 
+        if($records->isEmpty()) {
+            return $this->errorResponse('Menu not found.', 404);
+        }
+
         $data = ['menu'=>$menu, 'records'=>$records];
         return $this->successResponse($data, 'Menu retrieved successfully.');
     }
@@ -107,6 +116,10 @@ class MenuController extends Controller
     {
         $mn = $this->menu->delete($id);
 
+        if($mn === null) {
+            return $this->errorResponse('Menu not found.', 404);
+        }
+
         if($mn) {
             return $this->successResponse(null, 'Menu deleted successfully.', 200);
         }
@@ -125,12 +138,25 @@ class MenuController extends Controller
         return $this->errorResponse('Unable to change menu status.', 400);
     }
 
-    public function fetchSubmenu(Request $request)
+    public function fetchParentMenu(Request $request)
     {
-        $data['submenu'] = Menu::where("parent_id", $request->menu_id)
-                                    ->get(["name", "id"]);
-                                      
-        return response()->json($data, 'Successfully get sub menu');
+        $records = Menu::where("parent_id", 0)->get(["name", "id"]);
+
+        return $this->successResponse(
+            $records->isEmpty() ? null : $records,
+            'Parent menus retrieved successfully.'
+        );
+    }
+
+    public function fetchSubmenu(Request $request, $menuId = null)
+    {
+        $menuId = $menuId ?? $request->input('menu_id');
+        $records = Menu::where("parent_id", $menuId)->get(["name", "id"]);
+
+        return $this->successResponse(
+            $records->isEmpty() ? null : ['submenu' => $records],
+            'Submenus retrieved successfully.'
+        );
     }
 }
 

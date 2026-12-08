@@ -35,8 +35,12 @@ class MenuRepository implements MenuInterface{
     public function delete($id)
     {
         $delete = Menu::find($id);
-        $delete = $delete->delete();
-        return $delete;
+
+        if(!$delete) {
+            return null;
+        }
+
+        return $delete->delete();
     }
 
     public function statusChange($id)

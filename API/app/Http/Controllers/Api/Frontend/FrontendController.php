@@ -253,4 +253,83 @@ class FrontendController extends Controller
 
         return $this->successResponse($page, 'Page retrieved successfully.');
     }
+
+    public function searchServices(Request $request)
+    {
+        $query = $request->input('query');
+        $searchTerm = is_string($query) ? trim($query) : '';
+
+        if ($searchTerm === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Query parameter is required'
+            ], 400);
+        }
+
+        $serviceQuery = function () {
+            return Service::select('id', 'name', 'slug', 'short_description', 'image')
+                ->where('status', 1)
+                ->where('is_verified', 1);
+        };
+
+        $services = $serviceQuery()
+            ->where(function ($q) use ($searchTerm) {
+                $q->where('name', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('slug', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('short_description', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('description', 'like', '%' . $searchTerm . '%');
+            })
+            ->orderBy('name', 'asc')
+            ->get();
+
+        if ($services->isEmpty()) {
+            $subcategoryIds = Category::where('status', 1)
+                ->where('parent_id', '>', 0)
+                ->where(function ($q) use ($searchTerm) {
+                    $q->where('name', 'like', '%' . $searchTerm . '%')
+                        ->orWhere('description', 'like', '%' . $searchTerm . '%');
+                })
+                ->pluck('id');
+
+            if ($subcategoryIds->isNotEmpty()) {
+                $services = $serviceQuery()
+                    ->whereIn('subcategory_id', $subcategoryIds)
+                    ->orderBy('name', 'asc')
+                    ->get();
+            }
+        }
+
+        if ($services->isEmpty()) {
+            $categoryIds = Category::where('status', 1)
+                ->where(function ($q) {
+                    $q->whereNull('parent_id')
+                        ->orWhere('parent_id', 0);
+                })
+                ->where(function ($q) use ($searchTerm) {
+                    $q->where('name', 'like', '%' . $searchTerm . '%')
+                        ->orWhere('description', 'like', '%' . $searchTerm . '%');
+                })
+                ->pluck('id');
+
+            if ($categoryIds->isNotEmpty()) {
+                $services = $serviceQuery()
+                    ->whereIn('category_id', $categoryIds)
+                    ->orderBy('name', 'asc')
+                    ->get();
+            }
+        }
+
+        if ($services->isEmpty()) {
+            $services = $serviceQuery()
+                ->orderBy('sort_order', 'asc')
+                ->orderBy('name', 'asc')
+                ->limit(10)
+                ->get();
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $services
+        ]);
+    }
 }

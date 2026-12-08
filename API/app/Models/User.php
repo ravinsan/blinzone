@@ -24,6 +24,7 @@ class User extends Authenticatable
         'password',
         'text_password',
         'mobile',
+        'profile_picture',
         'status',
         'role_id'
     ];
@@ -51,5 +52,10 @@ class User extends Authenticatable
     public function vendor()
     {
         return $this->hasOne(Vendor::class);
+    }
+
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
     }
 }

@@ -28,7 +28,7 @@ class EnquiryController extends Controller
             });
         }
 
-        if (!empty($request->status)) {
+        if ($request->has('status') && $request->status !== '' && $request->status !== null) {
             $query->where('status', $request->status);
         }
 
@@ -111,6 +111,23 @@ class EnquiryController extends Controller
         return $this->successResponse(
             $enquiry->fresh(),
             'Enquiry updated successfully.'
+        );
+    }
+
+    public function changeStatus($id, $status)
+    {
+        $enquiry = Enquiry::find($id);
+
+        if (!$enquiry) {
+            return $this->errorResponse('Enquiry not found.', 404);
+        }
+
+        $enquiry->status = $status;
+        $enquiry->save();
+
+        return $this->successResponse(
+            $enquiry,
+            'Enquiry status updated successfully.'
         );
     }
 }
