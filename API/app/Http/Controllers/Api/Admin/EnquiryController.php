@@ -28,7 +28,7 @@ class EnquiryController extends Controller
             });
         }
 
-        if ($request->has('status') && $request->status !== '' && $request->status !== null) {
+        if (!empty($request->status)) {
             $query->where('status', $request->status);
         }
 

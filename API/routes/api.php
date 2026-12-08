@@ -169,7 +169,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/permissions/status/{id}', [PermissionController::class, 'statusChange']);
 
         /* User */
-        Route::get('/users/status/{id}', [UserController::class, 'statusChange']);        
+        Route::get('/users/status/{id}', [UserController::class, 'statusChange']);  
+        Route::get('/dashboard-count', [AdminController::class, 'dashboard']);      
 
     });
 
