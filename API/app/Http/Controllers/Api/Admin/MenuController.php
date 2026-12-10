@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Menu;
+use App\Models\RoleMenu;
 use App\Traits\ApiResponseTrait;
 
 class MenuController extends Controller
@@ -156,6 +157,49 @@ class MenuController extends Controller
         return $this->successResponse(
             $records->isEmpty() ? null : ['submenu' => $records],
             'Submenus retrieved successfully.'
+        );
+    }
+
+    public function fetchMenusAndPermissions()
+    {
+        $menus = Menu::where('status', 1)->where('parent_id', 0)->get(['id', 'name', 'parent_id']);
+
+        foreach ($menus as $menu) {
+            $menu->sub_menus = getSubMenuByParentId($menu->id);
+            foreach ($menu->sub_menus as $subMenu) {
+                $subMenu->permissions = getPermissionByMenuID($subMenu->id);
+            }
+
+            $menu->permission = getPermissionByParentMenuID($menu->id);
+            
+        }
+
+        return $this->successResponse(
+            $menus->isEmpty() ? null : $menus,
+            'Menus and permissions retrieved successfully.'
+        );
+    }
+
+    public function fetchSidebarMenus()
+    {
+        $role_id = Auth::user()->role_id;
+        $menus = RoleMenu::select('m.id', 'm.name', 'm.url', 'm.icon_name', 'm.parent_id')
+        ->join('menus as m', 'm.id', '=', 'role_menus.menu_id')
+        ->where('role_menus.role_id', $role_id)
+        ->where('m.parent_id', 0)
+        ->orderBy('m.order_id', 'ASC')
+        ->where('m.status', 1)
+        ->get();
+
+        foreach ($menus as $menu) {
+            $menu->sub_menus = getSidebarSubMenuByParentId($menu->id, $role_id);
+            
+            
+        }
+
+        return $this->successResponse(
+            $menus->isEmpty() ? null : $menus,
+            'Sidebar menus retrieved successfully.'
         );
     }
 }

@@ -16,4 +16,16 @@ class Menu extends Model
     {
     	return $this->belongsTo(Menu::class, 'parent_id')->select('id', 'name');
     }
+
+    public function children()
+    {
+        return $this->hasMany(Menu::class, 'parent_id')->select('id', 'name', 'url', 'parent_id', 'order_id', 'icon_name', 'status');
+    }
+
+    public function permissions()
+    {
+        return $this->hasMany(Permission::class, 'menu_id')->select('id', 'name', 'menu_id');
+    }
+
+
 }

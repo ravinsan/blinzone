@@ -164,6 +164,8 @@ Route::prefix('admin')->group(function () {
         /* Menu */
         Route::post('/menus/parent-menu', [MenuController::class, 'fetchParentMenu']);
         Route::get('/menus/sub-menu/{menu_id}', [MenuController::class, 'fetchSubmenu']);
+        Route::get('/menus-and-permissions', [MenuController::class, 'fetchMenusAndPermissions']);
+        Route::get('/sidebar-menus', [MenuController::class, 'fetchSidebarMenus']);
 
         /* Permission */
         Route::get('/permissions/status/{id}', [PermissionController::class, 'statusChange']);

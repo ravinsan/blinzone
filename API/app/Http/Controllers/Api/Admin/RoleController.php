@@ -67,7 +67,8 @@ class RoleController extends Controller
         $data['name']       = $request->role;
         $data['guard_name'] = 'web';
         $data['role_level'] = $role_level;
-        $data['created_at'] = Auth::user()->id;
+        $data['created_by'] = Auth::user()->id;
+        $data['updated_by'] = Auth::user()->id;
 
         try{
 
@@ -130,12 +131,23 @@ class RoleController extends Controller
     
     public function show(Role $Role)
     {
-        $role = Role::where('id', '!=', $Role->id)->where('status',1)->get();
-        $menu = Menu::where('status', 1)->where('parent_id', 0)->get();
+        $role = Role::select('id', 'name', 'role_level')->where('id', '!=', $Role->id)->where('status',1)->get();
+        $menus = Menu::where('status', 1)->where('parent_id', 0)->get(['id', 'name', 'parent_id']);
+
+        foreach ($menus as $menu) {
+            $menu->sub_menus = getSubMenuByParentId($menu->id);
+            foreach ($menu->sub_menus as $subMenu) {
+                $subMenu->permissions = getPermissionByMenuID($subMenu->id);
+            }
+
+            $menu->permission = getPermissionByParentMenuID($menu->id);
+            
+        }
 
         $checkedPermission = RolePermission::getAllCheckedPermissions($Role->id)->toArray();
         $roleMenu          = RoleMenu::where('role_id',$Role->id)->pluck('menu_id')->toArray();
-        $data = [$Role, $role, $menu, $checkedPermission, $roleMenu];
+        
+        $data = ["Role" => $Role, "checked_permissions" => $checkedPermission, "role_menus" => $roleMenu];
 
         return $this->successResponse(
             $data,
