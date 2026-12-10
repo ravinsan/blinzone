@@ -10,7 +10,7 @@ class Menu extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['name', 'url', 'parent_id', 'order_id', 'icon', 'status', 'created_by'];
+    protected $fillable = ['name', 'url', 'parent_id', 'order_id', 'icon_name', 'status', 'created_by'];
 
     public function parent()
     {

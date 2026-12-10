@@ -6,10 +6,10 @@ use App\Http\Requests\Permission\PermissionRequest;
 use App\Repository\Permission\PermissionInterface;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
+use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
 use App\Models\Permission;
 use App\Models\Menu;
-use App\Traits\ApiResponseTrait;
 
 class PermissionController extends Controller
 {
@@ -41,6 +41,8 @@ class PermissionController extends Controller
         $data = $request->all();
         $data['created_by'] = Auth::user()->id;
         $data['updated_by'] = Auth::user()->id;
+        $data['status'] = 1;
+        $data['guard_name'] = 'web';
         $sh = $this->permission->store($data);  
 
         if($sh) {
@@ -81,6 +83,7 @@ class PermissionController extends Controller
         
         $data = $request->all();
         $data['created_by'] = Auth::user()->id;
+        $data['updated_by'] = Auth::user()->id;
         $sh = $this->permission->update($data, $Permission->id);
 
         if($sh) {

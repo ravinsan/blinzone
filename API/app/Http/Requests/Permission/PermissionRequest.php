@@ -28,8 +28,8 @@ class PermissionRequest extends FormRequest
     public function rules()
     {
         return [
-            'name'        =>'required',
             'menu_id'     =>'required',
+            'name'        =>'required',
             'url'         =>'required',
         ];
     }

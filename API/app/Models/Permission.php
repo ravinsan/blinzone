@@ -10,7 +10,7 @@ class Permission extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['menu_id', 'sub_menu_id', 'name', 'url', 'guard_name', 'status', 'created_by'];
+    protected $fillable = ['menu_id', 'sub_menu_id', 'name', 'url', 'guard_name', 'status', 'created_by', 'updated_by'];
 
     public function Menu()
     {
