@@ -9,7 +9,13 @@ use App\Models\Category;
 use App\Models\Enquiry;
 use App\Models\SEO;
 use App\Models\Service;
+use App\Models\Vendor;
+use App\Models\VendorAddress;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Hash;
 
 class FrontendController extends Controller
 {
@@ -331,5 +337,65 @@ class FrontendController extends Controller
             'success' => true,
             'data' => $services
         ]);
+    }
+
+    public function vendorRegistration(Request $request)
+    {
+        try {
+            $request->validate([
+                'business_name' => 'required|string|max:255',
+                'owner_name' => 'required|string|max:255',
+                'phone' => 'required|string|max:30',
+                'email' => 'required|email|max:255',
+                'address_1' => 'nullable|string|max:255',
+                'address_2' => 'nullable|string|max:255',
+                'sector' => 'nullable|string|max:100',
+                'landmark' => 'nullable|string|max:255',
+                'state_id' => 'nullable|exists:states,id',
+                'city_id' => 'nullable|exists:cities,id',
+            ]);
+
+            $password = 12345678;
+            $data = [
+                'user_id'=> 1,
+                'business_name' => $request->business_name,
+                'owner_name' => $request->owner_name,
+                'phone' => $request->phone,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'text-password' => $password,
+                'description' => $request->description,
+                'status' => $request->has('status') ? $request->status : true,
+            ];
+
+            if ($request->hasFile('logo')) {
+                $data['logo'] = $request->file('logo')->store('vendors', 'public');
+            }
+
+            $vendor = Vendor::create($data);
+
+            $address = [
+                'vendor_id' => $vendor->id,
+                'address_1' => $request->address_1,
+                'address_2' => $request->address_2,
+                'sector' => $request->sector,
+                'landmark' => $request->landmark,
+                'country_id' => 76,
+                'state_id' => $request->state_id,
+                'city_id' => $request->city_id,
+                'status' => $request->has('status') ? $request->status : true,
+            ];
+            $address = VendorAddress::create($address);
+
+            return $this->successResponse($vendor, 'Vendor created successfully.', 201);
+        } catch (\Throwable $e) {
+            Log::error('Vendor Create Error', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            throw $e;
+        }
     }
 }

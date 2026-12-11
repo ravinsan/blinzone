@@ -194,5 +194,6 @@ Route::prefix('frontend')->group(function () {
         Route::get('/seo-page/{slug}', [FrontendController::class, 'seoPage']);
         Route::get('/pages/{slug}', [FrontendController::class, 'page']);
         Route::get('/search-services', [FrontendController::class, 'searchServices']);
+        Route::post('/vendor-registration', [FrontendController::class, 'vendorRegistration']);
     });
 });    
