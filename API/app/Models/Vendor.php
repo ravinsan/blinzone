@@ -20,6 +20,7 @@ class Vendor extends Model
         'text_password',
         'logo',
         'description',
+        'reference_by',
         'offers',
         'total_distance_cover',
         'delivery_free_km',
@@ -48,4 +49,20 @@ class Vendor extends Model
     {
         return $this->hasMany(Service::class);
     }
+
+    public function categories()
+    {
+        return $this->belongsToMany(Category::class, 'vendor_categories', 'vendor_id', 'category_id');
+    }
+
+    public function subcategories()
+    {
+        return $this->belongsToMany(Category::class, 'vendor_categories', 'vendor_id', 'subcategory_id');
+    }
+
+    public function vendorCategories()
+    {
+        return $this->hasMany(VendorCategory::class);
+    }
+
 }

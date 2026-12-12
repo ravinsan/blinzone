@@ -26,7 +26,8 @@ class VendorAddressController extends Controller
                         ->orWhere('sector', 'like', "%{$search}%")
                         ->orWhere('business_email', 'like', "%{$search}%")
                         ->orWhere('gst_number', 'like', "%{$search}%")
-                        ->orWhere('pan_number', 'like', "%{$search}%");
+                        ->orWhere('pan_number', 'like', "%{$search}%")
+                        ->orWhere('pincode', 'like', "%{$search}%");
                 });
             }
 
@@ -72,7 +73,8 @@ class VendorAddressController extends Controller
                 'country_id' => 'required|exists:countries,id',
                 'state_id' => 'required|exists:states,id',
                 'city_id' => 'required|exists:cities,id',
-                'delivery_zone_id' => 'required|exists:delivery_zones,id',
+                'pincode' => 'nullable',
+                'delivery_zone_id' => 'nullable|exists:delivery_zones,id',
                 'shop_image' => 'nullable|image|mimes:jpg,jpeg,png,webp',
                 'pan_card_image' => 'nullable|image|mimes:jpg,jpeg,png,webp',
                 'aadhaar_front_image' => 'nullable|image|mimes:jpg,jpeg,png,webp',
@@ -89,7 +91,8 @@ class VendorAddressController extends Controller
                 'country_id' => $request->country_id,
                 'state_id' => $request->state_id,
                 'city_id' => $request->city_id,
-                'delivery_zone_id' => $request->delivery_zone_id,
+                'pincode' => $request->pincode,
+                'delivery_zone_id' => $request->input('delivery_zone_id'),
                 'gst_number' => $request->gst_number,
                 'pan_number' => $request->pan_number,
                 'alternate_phone' => $request->alternate_phone,
@@ -157,6 +160,7 @@ class VendorAddressController extends Controller
                 'country_id' => 'nullable|exists:countries,id',
                 'state_id' => 'nullable|exists:states,id',
                 'city_id' => 'nullable|exists:cities,id',
+                'pincode' => 'nullable',
                 'delivery_zone_id' => 'nullable|exists:delivery_zones,id',
                 'pan_number' => 'nullable|string|max:50',
                 'fssai_expiry_date' => 'nullable|date',
@@ -170,7 +174,7 @@ class VendorAddressController extends Controller
                         'country_id', 'state_id', 'city_id', 'delivery_zone_id',
                         'gst_number', 'pan_number', 'alternate_phone', 'business_email',
                         'website', 'description', 'latitude', 'longitude',
-                        'fssai_number', 'fssai_expiry_date', 'status'
+                        'fssai_number', 'fssai_expiry_date', 'status', 'pincode'
                     ] as $field) {
                         if ($request->has($field)) {
                             $data[$field] = $field === 'fssai_expiry_date' && $request->filled($field)

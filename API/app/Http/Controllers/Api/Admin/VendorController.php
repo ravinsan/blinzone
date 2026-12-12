@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Vendor;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class VendorController extends Controller
 {
@@ -18,7 +22,13 @@ class VendorController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = Vendor::with(['user:id,name,email', 'addresses', 'bankDetails'])
+            $query = Vendor::with([
+                'user:id,name,email',
+                'addresses',
+                'bankDetails',
+                'vendorCategories.category:id,name',
+                'vendorCategories.subcategory:id,name',
+            ])
                 ->latest('id');
 
             if ($request->filled('search')) {
@@ -65,11 +75,14 @@ class VendorController extends Controller
     public function store(Request $request)
     {
         try {
+            $categoryAssignments = $this->validatedCategoryAssignments($request);
+
             $request->validate([
                 'business_name' => 'required|string|max:255',
                 'owner_name' => 'required|string|max:255',
                 'phone' => 'required|string|max:30',
                 'email' => 'required|email|max:255',
+                'reference_by' => 'nullable|string|max:255',
                 'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048'    
             ]);
 
@@ -80,6 +93,7 @@ class VendorController extends Controller
                 'owner_name' => $request->owner_name,
                 'phone' => $request->phone,
                 'email' => $request->email,
+                'reference_by' => $request->input('reference_by'),
                 'password' => Hash::make($request->password),
                 'text-password' => $password,
                 'description' => $request->description,
@@ -95,7 +109,14 @@ class VendorController extends Controller
                 $data['logo'] = $request->file('logo')->store('vendors', 'public');
             }
 
-            $vendor = Vendor::create($data);
+            $vendor = DB::transaction(function () use ($data, $categoryAssignments) {
+                $vendor = Vendor::create($data);
+                if ($categoryAssignments !== null) {
+                    $this->syncVendorCategories($vendor, $categoryAssignments);
+                }
+
+                return $vendor;
+            });
 
             return $this->successResponse($vendor, 'Vendor created successfully.', 201);
         } catch (\Throwable $e) {
@@ -111,7 +132,13 @@ class VendorController extends Controller
 
     public function show($id)
     {
-        $vendor = Vendor::with(['user:id,name,email', 'addresses', 'bankDetails'])->find($id);
+        $vendor = Vendor::with([
+            'user:id,name,email',
+            'addresses',
+            'bankDetails',
+            'vendorCategories.category:id,name,slug',
+            'vendorCategories.subcategory:id,name,slug,parent_id',
+        ])->find($id);
 
         if (!$vendor) {
             return $this->errorResponse('Vendor not found.', 404);
@@ -138,9 +165,11 @@ class VendorController extends Controller
                 'owner_name' => 'nullable|string|max:255',
                 'phone' => 'nullable|string|max:30',
                 'email' => 'nullable|email|max:255',
+                'reference_by' => 'nullable|string|max:255',
                 'status' => 'nullable|boolean',
             ]);
 
+            $categoryAssignments = $this->validatedCategoryAssignments($request);
             $data = [];
 
             if ($request->has('business_name')) {
@@ -154,6 +183,9 @@ class VendorController extends Controller
             }
             if ($request->has('email')) {
                 $data['email'] = $request->email;
+            }
+            if ($request->has('reference_by')) {
+                $data['reference_by'] = $request->input('reference_by');
             }
             if ($request->has('description')) {
                 $data['description'] = $request->description;
@@ -185,7 +217,12 @@ class VendorController extends Controller
                 $data['logo'] = $request->file('logo')->store('vendors', 'public');
             }
 
-            $vendor->update($data);
+            DB::transaction(function () use ($vendor, $data, $categoryAssignments) {
+                $vendor->update($data);
+                if ($categoryAssignments !== null) {
+                    $this->syncVendorCategories($vendor, $categoryAssignments);
+                }
+            });
 
             return $this->successResponse($vendor->fresh(), 'Vendor updated successfully.');
         } catch (\Throwable $e) {
@@ -255,5 +292,70 @@ class VendorController extends Controller
 
             throw $e;
         }
+    }
+
+    private function validatedCategoryAssignments(Request $request): ?array
+    {
+        if (!$request->has('categories')) {
+            return null;
+        }
+
+        $categories = $request->input('categories');
+        if (is_string($categories)) {
+            $categories = json_decode($categories, true);
+        }
+
+        $validated = Validator::make(
+            ['categories' => $categories],
+            [
+                'categories' => ['array'],
+                'categories.*.category_id' => ['required', 'integer', 'exists:categories,id'],
+                'categories.*.subcategory_id' => ['nullable', 'integer', 'exists:categories,id'],
+            ],
+        )->validate();
+
+        $assignments = $validated['categories'] ?? [];
+        $seen = [];
+
+        foreach ($assignments as $index => $assignment) {
+            $categoryId = (int) $assignment['category_id'];
+            $subcategoryId = isset($assignment['subcategory_id'])
+                ? (int) $assignment['subcategory_id']
+                : null;
+
+            if (
+                $subcategoryId !== null &&
+                !Category::whereKey($subcategoryId)
+                    ->where('parent_id', $categoryId)
+                    ->exists()
+            ) {
+                throw ValidationException::withMessages([
+                    "categories.{$index}.subcategory_id" =>
+                        'The selected subcategory does not belong to the selected category.',
+                ]);
+            }
+
+            $pair = "{$categoryId}:" . ($subcategoryId ?? '');
+            if (isset($seen[$pair])) {
+                throw ValidationException::withMessages([
+                    "categories.{$index}.category_id" =>
+                        'This category and subcategory combination is already selected.',
+                ]);
+            }
+
+            $seen[$pair] = true;
+            $assignments[$index] = [
+                'category_id' => $categoryId,
+                'subcategory_id' => $subcategoryId,
+            ];
+        }
+
+        return array_values($assignments);
+    }
+
+    private function syncVendorCategories(Vendor $vendor, array $assignments): void
+    {
+        $vendor->vendorCategories()->delete();
+        $vendor->vendorCategories()->createMany($assignments);
     }
 }

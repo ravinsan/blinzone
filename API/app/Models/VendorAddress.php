@@ -18,6 +18,7 @@ class VendorAddress extends Model
         'country_id',
         'state_id',
         'city_id',
+        'pincode',
         'delivery_zone_id',
         'shop_image',
         'pan_card_image',
