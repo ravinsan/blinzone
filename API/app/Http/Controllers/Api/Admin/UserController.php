@@ -92,8 +92,8 @@ class UserController extends Controller
         ]);
 
 
-        $image = '';
         $data = Arr::except($request->all(), ['email']);
+        $image = '';
 
         if($request->hasFile('profile_picture'))
         {

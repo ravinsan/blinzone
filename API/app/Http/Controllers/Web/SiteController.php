@@ -1015,26 +1015,18 @@ class SiteController extends Controller
         ]);
 
         $service = Service::select('id', 'category_id', 'subcategory_id')->find($validated['service_id']);
-        $stateName = DB::table('states')->where('id', $validated['state_id'])->value('name');
-        $cityName = DB::table('cities')->where('id', $validated['city_id'])->value('name');
-        $indiaId = $this->resolveIndiaCountryId();
-
+       
         $candidate = [
             'service_id' => $validated['service_id'],
-            'category_id' => $service?->category_id,
-            'subcategory_id' => $service?->subcategory_id,
-            'country_id' => $indiaId,
-            'state_id' => $validated['state_id'],
-            'city_id' => $validated['city_id'],
-            'state' => $stateName,
-            'city' => $cityName,
+            'state' => $validated['state_id'],
+            'city' => $validated['city_id'],
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'address' => $validated['address'],
             'pincode' => $validated['pincode'],
             'description' => $validated['message'],
-            'status' => 'pending',
+            'status' => 0,
             'created_at' => now(),
             'updated_at' => now(),
         ];
@@ -1069,11 +1061,10 @@ class SiteController extends Controller
         ]);
 
         $plainPassword = (string) ($request->input('password') ?: '12345678');
-        $systemUserId = DB::table('users')->orderBy('id', 'asc')->value('id') ?? 1;
         $indiaId = $this->resolveIndiaCountryId();
 
         $data = [
-            'user_id' => $systemUserId,
+            'user_id' => 1,
             'business_name' => $request->input('business_name'),
             'owner_name' => $request->input('owner_name'),
             'phone' => $request->input('phone'),
@@ -1081,12 +1072,28 @@ class SiteController extends Controller
             'password' => Hash::make($plainPassword),
             'text_password' => $plainPassword,
             'description' => $request->input('description'),
-            'status' => true,
+            'status' => 1,
         ];
 
-        if ($request->hasFile('logo')) {
-            $data['logo'] = $request->file('logo')->store('vendors', 'public');
-        }
+        $logo = '';
+            if($request->hasFile('logo'))
+            {
+                $file = $request->file('logo');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $logo = uniqid().$filename;
+                    $destinationPath = public_path('/vendor/');
+                    $file->move($destinationPath, $logo);
+                }
+                else
+                {
+                    return $this->errorResponse('Image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
+            }
+        
+        $data['logo'] = !empty($logo) ? asset('public/vendor/'.$logo) : null;  
 
         $vendor = DB::transaction(function () use ($data, $request, $indiaId) {
             $vendor = Vendor::create($data);
@@ -1100,7 +1107,7 @@ class SiteController extends Controller
                 'country_id' => $indiaId,
                 'state_id' => $request->input('state_id'),
                 'city_id' => $request->input('city_id'),
-                'status' => true,
+                'status' => 1,
             ]);
 
             return $vendor;

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\VendorAddress;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
@@ -43,7 +44,7 @@ class VendorAddressController extends Controller
             $addresses->getCollection()->transform(function ($address) {
                 foreach (['shop_image', 'pan_card_image', 'aadhaar_front_image', 'aadhaar_back_image'] as $field) {
                     if ($address->{$field}) {
-                        $address->{$field} = url('storage/' . $address->{$field});
+                        $address->{$field} = $address->{$field};
                     }
                 }
 
@@ -106,11 +107,82 @@ class VendorAddressController extends Controller
                 'status' => $request->has('status') ? $request->status : true,
             ];
 
-            foreach (['shop_image', 'pan_card_image', 'aadhaar_front_image', 'aadhaar_back_image'] as $field) {
-                if ($request->hasFile($field)) {
-                    $data[$field] = $request->file($field)->store('vendor-addresses', 'public');
+
+            $shop_image = '';
+            if($request->hasFile('shop_image'))
+            {
+                $file = $request->file('shop_image');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $shop_image = uniqid().$filename;
+                    $destinationPath = public_path('/vendor-addresses/');
+                    $file->move($destinationPath, $shop_image);
+                }
+                else
+                {
+                    return $this->errorResponse('Shop Image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
                 }
             }
+            $data['image'] = !empty($shop_image) ? asset('public/vendor-addresses/'.$shop_image) : null;   
+
+            $pan_card_image = '';
+            if($request->hasFile('pan_card_image'))
+            {
+                $file = $request->file('pan_card_image');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $pan_card_image = uniqid().$filename;
+                    $destinationPath = public_path('/vendor-addresses/');
+                    $file->move($destinationPath, $pan_card_image);
+                }
+                else
+                {
+                    return $this->errorResponse('Pan Card Image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
+            }
+            $data['pan_card_image'] = !empty($pan_card_image) ? asset('public/vendor-addresses/'.$pan_card_image) : null;   
+
+            $aadhaar_front_image = '';
+            if($request->hasFile('aadhaar_front_image'))
+            {
+                $file = $request->file('aadhaar_front_image');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $aadhaar_front_image = uniqid().$filename;
+                    $destinationPath = public_path('/vendor-addresses/');
+                    $file->move($destinationPath, $aadhaar_front_image);
+                }
+                else
+                {
+                    return $this->errorResponse('Aadhaar Front Image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
+            }
+            $data['aadhaar_front_image'] = !empty($aadhaar_front_image) ? asset('public/vendor-addresses/'.$aadhaar_front_image) : null;   
+
+            $aadhaar_back_image = '';
+            if($request->hasFile('aadhaar_back_image'))
+            {
+                $file = $request->file('aadhaar_back_image');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $aadhaar_back_image = uniqid().$filename;
+                    $destinationPath = public_path('/vendor-addresses/');
+                    $file->move($destinationPath, $aadhaar_back_image);
+                }
+                else
+                {
+                    return $this->errorResponse('Aadhaar Back Image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
+            }
+            $data['aadhaar_back_image'] = !empty($aadhaar_back_image) ? asset('public/vendor-addresses/'.$aadhaar_back_image) : null;   
 
             $address = VendorAddress::create($data);
 
@@ -136,7 +208,7 @@ class VendorAddressController extends Controller
 
         foreach (['shop_image', 'pan_card_image', 'aadhaar_front_image', 'aadhaar_back_image'] as $field) {
             if ($address->{$field}) {
-                $address->{$field} = url('storage/' . $address->{$field});
+                $address->{$field} = $address->{$field};
             }
         }
 
@@ -183,15 +255,118 @@ class VendorAddressController extends Controller
                         }
                     }
 
-            foreach (['shop_image', 'pan_card_image', 'aadhaar_front_image', 'aadhaar_back_image'] as $field) {
-                if ($request->hasFile($field)) {
-                    if ($address->{$field}) {
-                        Storage::disk('public')->delete($address->{$field});
-                    }
-                    $data[$field] = $request->file($field)->store('vendor-addresses', 'public');
+
+            if($request->hasFile('shop_image'))
+            {
+                $oldshop_image = VendorAddress::where('id', $id)->value('shop_image');
+                $arr = explode("/", $oldshop_image);
+                
+
+                File::delete('vendor-addresses/' . $arr[count($arr) - 1]);
+
+                $file = $request->file('shop_image');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $shop_image = uniqid().$filename;
+                    $destinationPath = public_path('/vendor-addresses/');
+                    $file->move($destinationPath, $shop_image);
                 }
+                else
+                {
+                    return $this->errorResponse('Shop image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
+            }else{
+                $shop_imagenull = VendorAddress::where('id', $id)->value('shop_image');
             }
 
+            $data['shop_image'] = !empty($shop_image) ? asset('public/vendor-addresses/'.$shop_image) : $shop_imagenull;
+
+            // Pan Card Image
+            if($request->hasFile('pan_card_image'))
+            {
+                $oldpan_card_image = VendorAddress::where('id', $id)->value('pan_card_image');
+                $arr = explode("/", $oldpan_card_image);
+                
+
+                File::delete('vendor-addresses/' . $arr[count($arr) - 1]);
+
+                $file = $request->file('pan_card_image');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $pan_card_image = uniqid().$filename;
+                    $destinationPath = public_path('/vendor-addresses/');
+                    $file->move($destinationPath, $pan_card_image);
+                }
+                else
+                {
+                    return $this->errorResponse('Pan card image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
+            }else{
+                $pan_card_imagenull = VendorAddress::where('id', $id)->value('pan_card_image');
+            }
+
+            $data['pan_card_image'] = !empty($pan_card_image) ? asset('public/vendor-addresses/'.$pan_card_image) : $pan_card_imagenull;
+
+            // Adhar Front Image
+            if($request->hasFile('aadhaar_front_image'))
+            {
+                $oldaadhaar_front_image = VendorAddress::where('id', $id)->value('aadhaar_front_image');
+                $arr = explode("/", $oldaadhaar_front_image);
+                
+
+                File::delete('vendor-addresses/' . $arr[count($arr) - 1]);
+
+                $file = $request->file('aadhaar_front_image');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $aadhaar_front_image = uniqid().$filename;
+                    $destinationPath = public_path('/vendor-addresses/');
+                    $file->move($destinationPath, $aadhaar_front_image);
+                }
+                else
+                {
+                    return $this->errorResponse('Aadhaar front image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
+            }else{
+                $aadhaar_front_imagenull = VendorAddress::where('id', $id)->value('aadhaar_front_image');
+            }
+
+            $data['aadhaar_front_image'] = !empty($aadhaar_front_image) ? asset('public/vendor-addresses/'.$aadhaar_front_image) : $aadhaar_front_imagenull;
+
+            // Adhar Back Image
+            if($request->hasFile('aadhaar_back_image'))
+            {
+                $oldaadhaar_back_image = VendorAddress::where('id', $id)->value('aadhaar_back_image');
+                $arr = explode("/", $oldaadhaar_back_image);
+                
+
+                File::delete('vendor-addresses/' . $arr[count($arr) - 1]);
+
+                $file = $request->file('aadhaar_back_image');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $aadhaar_back_image = uniqid().$filename;
+                    $destinationPath = public_path('/vendor-addresses/');
+                    $file->move($destinationPath, $aadhaar_back_image);
+                }
+                else
+                {
+                    return $this->errorResponse('Aadhaar back image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
+            }else{
+                $aadhaar_back_imagenull = VendorAddress::where('id', $id)->value('aadhaar_back_image');
+            }
+
+            $data['aadhaar_back_image'] = !empty($aadhaar_back_image) ? asset('public/vendor-addresses/'.$aadhaar_back_image) : $aadhaar_back_imagenull;
+            
             $address->update($data);
 
             return $this->successResponse($address->fresh(), 'Vendor address updated successfully.');
@@ -216,11 +391,6 @@ class VendorAddressController extends Controller
                 return $this->errorResponse('Vendor address not found.', 404);
             }
 
-            foreach (['shop_image', 'pan_card_image', 'aadhaar_front_image', 'aadhaar_back_image'] as $field) {
-                if ($address->{$field}) {
-                    Storage::disk('public')->delete($address->{$field});
-                }
-            }
 
             $address->delete();
 

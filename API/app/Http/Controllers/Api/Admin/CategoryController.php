@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Models\Category;
 use App\Models\SEO;
+use Illuminate\Support\Facades\File;
+
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class CategoryController extends Controller
@@ -56,13 +58,13 @@ class CategoryController extends Controller
 
                     // Category image
                     if ($category->image) {
-                        $category->image = url('storage/' . $category->image);
+                        $category->image = asset($category->image);
                     }
 
                     // Parent category image
                     if ($category->parent && $category->parent->image) {
-                        $category->parent->image = url(
-                            'storage/' . $category->parent->image
+                        $category->parent->image = asset(
+                            $category->parent->image
                         );
                     }
 
@@ -101,7 +103,7 @@ class CategoryController extends Controller
 
         $subCategories->transform(function ($subcategory) {
             if ($subcategory->image) {
-                $subcategory->image = url('storage/' . $subcategory->image);
+                $subcategory->image = $subcategory->image;
             }
 
             return $subcategory;
@@ -140,12 +142,24 @@ class CategoryController extends Controller
                 'updated_by'  => $request->user()->id,
             ];
 
-            // Image upload
-            if ($request->hasFile('image')) {
-                $data['image'] = $request->file('image')
-                    ->store('categories', 'public');
+            $image = '';
+            if($request->hasFile('image'))
+            {
+                $file = $request->file('image');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $image = uniqid().$filename;
+                    $destinationPath = public_path('/categories/');
+                    $file->move($destinationPath, $image);
+                }
+                else
+                {
+                    return $this->errorResponse('Image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
             }
-
+            $data['image'] = !empty($image) ? asset('public/categories/'.$image) : null;   
             $category = Category::create($data);
 
             SEO::createForPage($category->id, 1);
@@ -178,6 +192,7 @@ class CategoryController extends Controller
     /**
      * Category Details
      */
+    
     public function show($id)
     {
         $category = Category::with([
@@ -192,11 +207,16 @@ class CategoryController extends Controller
             );
         }
 
+        $category->image_url = $category->image
+            ? $category->image
+            : null;
+
         return $this->successResponse(
             $category,
             'Category fetched successfully.'
         );
     }
+
 
 
     /**
@@ -236,16 +256,32 @@ class CategoryController extends Controller
             }
 
             // New image
-            if ($request->hasFile('image')) {
+            if($request->hasFile('image'))
+            {
+                $oldimage = Category::where('id', $id)->value('image');
+                $arr = explode("/", $oldimage);
+                
 
-                if ($category->image) {
-                    Storage::disk('public')->delete($category->image);
+                File::delete('categories/' . $arr[count($arr) - 1]);
+
+                $file = $request->file('image');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $image = uniqid().$filename;
+                    $destinationPath = public_path('/categories/');
+                    $file->move($destinationPath, $image);
                 }
-
-                $data['image'] = $request->file('image')
-                    ->store('categories', 'public');
+                else
+                {
+                    return $this->errorResponse('Image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
+            }else{
+                $imagenull = Category::where('id', $id)->value('image');
             }
 
+            $data['image'] = !empty($image) ? asset('public/categories/'.$image) : $imagenull;
             $category->update($data);
 
             Log::info('Category Updated', [
@@ -287,11 +323,6 @@ class CategoryController extends Controller
                     'Category not found.',
                     404
                 );
-            }
-
-            // Delete image
-            if ($category->image) {
-                Storage::disk('public')->delete($category->image);
             }
 
             // Delete subcategories if required
