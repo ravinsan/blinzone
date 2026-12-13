@@ -53,11 +53,27 @@
                     <span>{{ config('blinzone.contact.whatsapp') }}</span>
                 </a>
 
-                <div class="hidden items-center gap-3 border-l border-zinc-200 pl-5 sm:flex">
-                    <a href="{{ config('blinzone.links.facebook') }}" aria-label="Facebook" class="font-bold text-blue-700 transition hover:text-blue-900">f</a>
-                    <a href="{{ config('blinzone.links.twitter') }}" aria-label="Twitter" class="font-bold text-sky-500 transition hover:text-sky-700">X</a>
-                    <a href="{{ config('blinzone.links.linkedin') }}" aria-label="LinkedIn" class="font-bold text-blue-700 transition hover:text-blue-900">in</a>
-                    <a href="{{ config('blinzone.links.instagram') }}" aria-label="Instagram" class="font-bold text-pink-600 transition hover:text-pink-800">ig</a>
+                @php
+                    $headerSocialLinks = [
+                        ['key' => 'facebook', 'name' => 'Facebook', 'href' => config('blinzone.links.facebook'), 'classes' => 'bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white'],
+                        ['key' => 'twitter', 'name' => 'X (Twitter)', 'href' => config('blinzone.links.twitter'), 'classes' => 'bg-zinc-100 text-zinc-900 hover:bg-zinc-900 hover:text-white'],
+                        ['key' => 'linkedin', 'name' => 'LinkedIn', 'href' => config('blinzone.links.linkedin'), 'classes' => 'bg-sky-50 text-sky-700 hover:bg-sky-700 hover:text-white'],
+                        ['key' => 'instagram', 'name' => 'Instagram', 'href' => config('blinzone.links.instagram'), 'classes' => 'bg-pink-50 text-pink-600 hover:bg-pink-600 hover:text-white'],
+                    ];
+                @endphp
+                <div class="hidden items-center gap-2 border-l border-zinc-200 pl-5 sm:flex">
+                    @foreach($headerSocialLinks as $social)
+                        <a
+                            href="{{ $social['href'] }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="{{ $social['name'] }}"
+                            title="{{ $social['name'] }}"
+                            class="flex h-8 w-8 items-center justify-center rounded-full transition {{ $social['classes'] }}"
+                        >
+                            @include('partials.social-icon', ['name' => $social['key'], 'class' => 'h-4 w-4'])
+                        </a>
+                    @endforeach
                 </div>
             </div>
         </div>
