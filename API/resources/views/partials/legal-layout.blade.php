@@ -7,6 +7,11 @@
             <h1 class="mt-3 text-3xl font-black tracking-tight text-indigo-950 sm:text-4xl">
                 {{ $legalTitle }}
             </h1>
+            @if(!empty($lastUpdated))
+                <p class="mt-2 text-sm text-zinc-500">
+                    {{ $lastUpdated }}
+                </p>
+            @endif
         </div>
     </header>
 
@@ -30,7 +35,7 @@
         </aside>
 
         <article class="min-w-0 space-y-3">
-            @yield('legal_sections')
+            {{ $slot }}
         </article>
     </div>
 </div>
