@@ -14,6 +14,8 @@ Route::get('/services', [SiteController::class, 'services'])->name('services.ind
 Route::get('/services/{serviceSlug}', [SiteController::class, 'serviceDetail'])->name('services.show');
 Route::get('/search', [SiteController::class, 'search'])->name('search');
 Route::get('/about', [SiteController::class, 'about'])->name('about');
+Route::get('/faq', [SiteController::class, 'faq'])->name('faq');
+Route::get('/blog', [SiteController::class, 'blog'])->name('blog');
 Route::get('/contact', [SiteController::class, 'contact'])->name('contact');
 Route::get('/privacy', [SiteController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [SiteController::class, 'terms'])->name('terms');

@@ -98,6 +98,12 @@
                         <a href="{{ route('about') }}" class="transition hover:text-white focus-visible:text-white">About Blinzone</a>
                     </li>
                     <li>
+                        <a href="{{ route('faq') }}" class="transition hover:text-white focus-visible:text-white">FAQ</a>
+                    </li>
+                    <li>
+                        <a href="{{ route('blog') }}" class="transition hover:text-white focus-visible:text-white">Blog</a>
+                    </li>
+                    <li>
                         <a href="{{ route('contact') }}" class="transition hover:text-white focus-visible:text-white">Contact support</a>
                     </li>
                 </ul>

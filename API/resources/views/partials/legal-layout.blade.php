@@ -16,7 +16,7 @@
     </header>
 
     <div class="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8 lg:px-8">
-        <aside class="h-fit rounded-2xl border border-blue-100 bg-white p-5 shadow-sm lg:sticky lg:top-40">
+        <aside class="h-fit rounded-2xl border border-blue-100 bg-white p-5 shadow-sm lg:sticky lg:top-28">
             <h2 class="text-sm font-bold text-indigo-950">On this page</h2>
             <nav aria-label="{{ $legalTitle }} sections" class="mt-3">
                 <ul class="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
