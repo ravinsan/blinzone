@@ -674,6 +674,165 @@ class SiteController extends Controller
         ]);
     }
 
+    public function faq(): View
+    {
+        $faqGroups = [
+            [
+                'id' => 'platform',
+                'title' => 'About Blinzone & Services',
+                'items' => [
+                    [
+                        'q' => 'What is Blinzone?',
+                        'a' => config('blinzone.name') . ' is an industrial marketplace and project enquiry platform in India that helps factories, manufacturing units, warehouses, and businesses discover and connect with independent industrial service providers and contractors.',
+                    ],
+                    [
+                        'q' => 'Does Blinzone execute factory construction or fabrication directly?',
+                        'a' => 'No. ' . config('blinzone.name') . ' operates as an intermediary discovery and enquiry platform. Independent contractors and service providers handle site inspections, quotations, execution, permits, safety, and final delivery.',
+                    ],
+                    [
+                        'q' => 'What industrial work categories are covered on Blinzone?',
+                        'a' => 'You can explore services across Factory Construction, PEB & Steel Fabrication, Roofing & Tin Sheds, Welding & Cutting, Industrial Electrical Work (LT/HT), Civil & Foundation Work, Piping & Plumbing, Boilers, HVAC & Ventilation, Machinery Installation, and Plant Maintenance.',
+                    ],
+                    [
+                        'q' => 'Who can use Blinzone to submit project requirements?',
+                        'a' => 'Manufacturing plants, MSMEs, warehouse developers, commercial facility operators, procurement teams, and individuals seeking industrial construction, fabrication, machinery, or maintenance work across India can submit enquiries.',
+                    ],
+                ],
+            ],
+            [
+                'id' => 'enquiries',
+                'title' => 'Enquiries & Quotations',
+                'items' => [
+                    [
+                        'q' => 'How do I submit an industrial project enquiry?',
+                        'a' => 'Select a relevant service from the Services catalog or visit the Contact page, choose your required service, enter your project site state, city, and address, and describe your scope of work to submit an enquiry.',
+                    ],
+                    [
+                        'q' => 'Why are fixed prices not listed for every industrial project?',
+                        'a' => 'Industrial jobs such as PEB factory sheds, heavy MS/SS fabrication, LT/HT electrical setups, and process piping depend on dimensions, material specifications, steel tonnage, electrical load, and site conditions. Scope, pricing, and schedules are agreed directly with providers via written quotation.',
+                    ],
+                    [
+                        'q' => 'What details and units help contractors respond faster?',
+                        'a' => 'Sharing your site city or industrial estate, approximate area or capacity in standard metric units (metres, sq. m, metric tonnes [MT], kVA, or HP), material preferences (MS, SS, GI, PPGI, RCC), and target timeline helps contractors evaluate your requirement accurately.',
+                    ],
+                    [
+                        'q' => 'Can I enquire about multiple services for a new factory setup?',
+                        'a' => 'Yes. New industrial plants often require multiple work packages such as civil foundations, PEB structures, roofing sheds, industrial wiring, and utility piping. You can submit enquiries per service category or share an overview of your project requirements via Contact Support.',
+                    ],
+                    [
+                        'q' => 'Does submitting an enquiry guarantee a quote or completion date?',
+                        'a' => 'Submitting an enquiry initiates discussion regarding your requirement. Contractor availability, commercial terms, delivery timelines, and workmanship warranties must be confirmed directly in writing between your business and the chosen provider.',
+                    ],
+                ],
+            ],
+            [
+                'id' => 'execution',
+                'title' => 'Project Scope, Materials & Maintenance',
+                'items' => [
+                    [
+                        'q' => 'Who supplies raw materials—turnkey contractor or client?',
+                        'a' => 'Depending on the contractor and project agreement, industrial work may be quoted on a turnkey basis (with material) or fabrication/installation-only (labour/job work). Always clarify material grades and supply scope directly in your written quotation.',
+                    ],
+                    [
+                        'q' => 'Can project dimensions or scope be changed later?',
+                        'a' => 'Yes, changes to technical drawings, load capacity, schedule, or cancellation should be discussed directly with the selected contractor and governed by the written quotation or work order agreed between both parties.',
+                    ],
+                    [
+                        'q' => 'How should commercial payments and milestones be handled?',
+                        'a' => 'All pricing, taxes, advance terms, stage-wise billing milestones, and payment schedules should be finalized directly between your organization and the service provider before work begins.',
+                    ],
+                    [
+                        'q' => 'Are ongoing plant maintenance and repair services supported?',
+                        'a' => 'Yes. Beyond new factory setup, Blinzone lists services covering industrial shed repairs, roof waterproofing, machinery servicing, boiler maintenance, electrical fault repair, and ongoing industrial facility upkeep.',
+                    ],
+                ],
+            ],
+            [
+                'id' => 'vendors',
+                'title' => 'Contractors & Vendor Registration',
+                'items' => [
+                    [
+                        'q' => 'How can an industrial contractor or vendor register on Blinzone?',
+                        'a' => 'Businesses and industrial contractors can apply through the Vendor Registration page by providing their company name, contact details, business address, operating state and city, and service description.',
+                    ],
+                    [
+                        'q' => 'Is listing approval automatic after submitting vendor registration?',
+                        'a' => 'Submitting a registration application does not guarantee immediate listing approval or lead volume. ' . config('blinzone.name') . ' reviews submissions and may approve, hold, or update listings at its discretion.',
+                    ],
+                    [
+                        'q' => 'Can contractors operate in specific states and cities?',
+                        'a' => 'Yes. During registration, providers select their primary state, city, sector, and address, and can describe the industrial zones or regions they serve.',
+                    ],
+                    [
+                        'q' => 'Who is responsible for permits, safety, and execution quality?',
+                        'a' => 'Each independent service provider is responsible for their workforce, engineering standards, statutory registrations, GST/tax compliance, workplace safety, site permits, insurance, and agreed project delivery.',
+                    ],
+                ],
+            ],
+            [
+                'id' => 'support',
+                'title' => 'Data Privacy & Support',
+                'items' => [
+                    [
+                        'q' => 'How is my contact and project information handled?',
+                        'a' => config('blinzone.name') . ' shares relevant enquiry details only as needed to review your request and connect you with suitable industrial providers. Please avoid sharing proprietary trade secrets unless required to evaluate your quote.',
+                    ],
+                    [
+                        'q' => 'Does Blinzone sell user or contractor data to advertisers?',
+                        'a' => 'No. We do not sell personal information to third-party advertisers. You can review full details on our Privacy Policy page.',
+                    ],
+                    [
+                        'q' => 'How can I update or delete my data, or reach Blinzone support?',
+                        'a' => 'You can contact our support team to ask about, update, or request deletion of submitted details by emailing ' . config('blinzone.contact.email') . ', calling ' . config('blinzone.contact.phone') . ', or reaching us via WhatsApp.',
+                    ],
+                ],
+            ],
+        ];
+
+        $faqEntities = [];
+        foreach ($faqGroups as $group) {
+            foreach ($group['items'] as $item) {
+                $faqEntities[] = [
+                    '@type' => 'Question',
+                    'name' => $item['q'],
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => $item['a'],
+                    ],
+                ];
+            }
+        }
+
+        $faqJsonLd = [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => $faqEntities,
+        ];
+
+        $seo = $this->buildSeo([
+            'title' => 'FAQ - Factory Projects & Industrial Marketplace Questions',
+            'description' => 'Find answers to common questions about submitting industrial project enquiries, contractor registration, project scope, and using Blinzone in India.',
+            'canonical' => route('faq'),
+            'jsonLd' => [$faqJsonLd],
+        ], 'faq');
+
+        return view('pages.faq', [
+            'seo' => $seo,
+            'faqGroups' => $faqGroups,
+        ]);
+    }
+
+    public function blog(): View
+    {
+        $seo = $this->buildSeo([
+            'title' => 'Blog - Coming Soon | Blinzone Industrial Insights',
+            'description' => 'The Blinzone industrial blog is coming soon with guides on factory construction, steel fabrication, industrial piping, electrical systems, and maintenance.',
+            'canonical' => route('blog'),
+        ], 'blog');
+
+        return view('pages.blog', ['seo' => $seo]);
+    }
+
     public function privacy(): View
     {
         $seo = $this->buildSeo([
@@ -726,6 +885,8 @@ class SiteController extends Controller
             ['loc' => $baseUrl, 'lastmod' => '2026-01-15T08:30:00+00:00', 'changefreq' => 'daily', 'priority' => '1.0'],
             ['loc' => $baseUrl . '/services', 'lastmod' => date('c'), 'changefreq' => 'daily', 'priority' => '0.9'],
             ['loc' => $baseUrl . '/about', 'lastmod' => '2026-01-10T12:00:00+00:00', 'changefreq' => 'weekly', 'priority' => '0.8'],
+            ['loc' => $baseUrl . '/faq', 'lastmod' => '2026-12-13T12:00:00+00:00', 'changefreq' => 'weekly', 'priority' => '0.7'],
+            ['loc' => $baseUrl . '/blog', 'lastmod' => '2026-12-13T12:00:00+00:00', 'changefreq' => 'monthly', 'priority' => '0.5'],
             ['loc' => $baseUrl . '/contact', 'lastmod' => '2026-01-12T15:45:00+00:00', 'changefreq' => 'weekly', 'priority' => '0.7'],
             ['loc' => $baseUrl . '/vendor-registration', 'lastmod' => '2026-01-12T15:45:00+00:00', 'changefreq' => 'weekly', 'priority' => '0.7'],
             ['loc' => $baseUrl . '/terms', 'lastmod' => '2026-01-01T00:00:00+00:00', 'changefreq' => 'monthly', 'priority' => '0.4'],

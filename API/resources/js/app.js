@@ -264,6 +264,88 @@ function initRotatingServiceNames() {
   });
 }
 
+function initHeroCarousel() {
+  document.querySelectorAll('[data-hero-carousel]').forEach((root) => {
+    const track = root.querySelector('[data-hero-track]');
+    const slides = Array.from(root.querySelectorAll('[data-hero-slide]'));
+    const dots = Array.from(root.querySelectorAll('[data-hero-dot]'));
+    const prevBtn = root.querySelector('[data-hero-prev]');
+    const nextBtn = root.querySelector('[data-hero-next]');
+    const caption = root.querySelector('[data-hero-caption]');
+
+    if (!track || slides.length < 2) return;
+
+    let currentIndex = 0;
+    let timerId = null;
+
+    const goTo = (index) => {
+      currentIndex = (index + slides.length) % slides.length;
+      track.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+      dots.forEach((dot, idx) => {
+        const isActive = idx === currentIndex;
+        dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        dot.classList.toggle('bg-[lab(10_7.05_-29.47)]', isActive);
+        dot.classList.toggle('text-white', isActive);
+        dot.classList.toggle('text-white/90', !isActive);
+        dot.classList.toggle('hover:bg-white/15', !isActive);
+      });
+
+      const activeDot = dots[currentIndex];
+      if (activeDot && caption) {
+        caption.textContent = activeDot.getAttribute('data-slide-tag') || '';
+      }
+    };
+
+    const startAuto = () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (document.visibilityState === 'hidden') return;
+      stopAuto();
+      timerId = window.setInterval(() => goTo(currentIndex + 1), 4500);
+    };
+
+    const stopAuto = () => {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        stopAuto();
+      } else {
+        startAuto();
+      }
+    });
+
+    prevBtn?.addEventListener('click', () => {
+      goTo(currentIndex - 1);
+      startAuto();
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      goTo(currentIndex + 1);
+      startAuto();
+    });
+
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        goTo(idx);
+        startAuto();
+      });
+    });
+
+    root.addEventListener('mouseenter', stopAuto);
+    root.addEventListener('mouseleave', startAuto);
+    root.addEventListener('focusin', stopAuto);
+    root.addEventListener('focusout', startAuto);
+
+    goTo(0);
+    startAuto();
+  });
+}
+
 function wireStateCitySelectors(form, errorBox) {
   const stateSelect = form.querySelector('select[name="state_id"]');
   const citySelect = form.querySelector('select[name="city_id"]');
@@ -505,10 +587,32 @@ function initVendorRegistrationForms() {
   });
 }
 
+function initFaqToggleAll() {
+  document.querySelectorAll('[data-faq-page]').forEach((root) => {
+    const toggleBtn = root.querySelector('[data-faq-toggle-all]');
+    const items = Array.from(root.querySelectorAll('details[data-faq-item]'));
+    if (!toggleBtn || items.length === 0) return;
+
+    toggleBtn.addEventListener('click', () => {
+      const currentlyExpanded = toggleBtn.getAttribute('data-expanded') === 'true';
+      const nextExpanded = !currentlyExpanded;
+
+      items.forEach((item) => {
+        item.open = nextExpanded;
+      });
+
+      toggleBtn.setAttribute('data-expanded', nextExpanded ? 'true' : 'false');
+      toggleBtn.textContent = nextExpanded ? 'Collapse all' : 'Expand all';
+    });
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initCategoryNavigation();
   initServiceSearchInputs();
+  initHeroCarousel();
   initRotatingServiceNames();
   initConsultationForms();
   initVendorRegistrationForms();
+  initFaqToggleAll();
 });

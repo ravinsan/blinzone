@@ -7,11 +7,16 @@
             <h1 class="mt-3 text-3xl font-black tracking-tight text-indigo-950 sm:text-4xl">
                 {{ $legalTitle }}
             </h1>
+            @if(!empty($lastUpdated))
+                <p class="mt-2 text-sm text-zinc-500">
+                    {{ $lastUpdated }}
+                </p>
+            @endif
         </div>
     </header>
 
     <div class="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8 lg:px-8">
-        <aside class="h-fit rounded-2xl border border-blue-100 bg-white p-5 shadow-sm lg:sticky lg:top-40">
+        <aside class="h-fit rounded-2xl border border-blue-100 bg-white p-5 shadow-sm lg:sticky lg:top-28">
             <h2 class="text-sm font-bold text-indigo-950">On this page</h2>
             <nav aria-label="{{ $legalTitle }} sections" class="mt-3">
                 <ul class="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
@@ -30,7 +35,7 @@
         </aside>
 
         <article class="min-w-0 space-y-3">
-            @yield('legal_sections')
+            {{ $slot }}
         </article>
     </div>
 </div>

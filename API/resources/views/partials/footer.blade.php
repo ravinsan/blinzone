@@ -11,10 +11,10 @@
     ];
 
     $socialLinks = [
-        ['name' => 'Facebook', 'label' => 'f', 'href' => config('blinzone.links.facebook')],
-        ['name' => 'X', 'label' => 'X', 'href' => config('blinzone.links.twitter')],
-        ['name' => 'Instagram', 'label' => 'ig', 'href' => config('blinzone.links.instagram')],
-        ['name' => 'LinkedIn', 'label' => 'in', 'href' => config('blinzone.links.linkedin')],
+        ['key' => 'facebook', 'name' => 'Facebook', 'href' => config('blinzone.links.facebook')],
+        ['key' => 'twitter', 'name' => 'X (Twitter)', 'href' => config('blinzone.links.twitter')],
+        ['key' => 'instagram', 'name' => 'Instagram', 'href' => config('blinzone.links.instagram')],
+        ['key' => 'linkedin', 'name' => 'LinkedIn', 'href' => config('blinzone.links.linkedin')],
     ];
 @endphp
 
@@ -69,15 +69,16 @@
                     <ul class="mt-3 flex gap-2">
                         @foreach($socialLinks as $social)
                             <li>
-                                <a
-                                    href="{{ $social['href'] }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label="{{ $social['name'] }}"
-                                    class="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-xs font-bold text-white transition hover:border-white/50 hover:bg-white/20"
-                                >
-                                    {{ $social['label'] }}
-                                </a>
+                                    <a
+                                        href="{{ $social['href'] }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label="{{ $social['name'] }}"
+                                        title="{{ $social['name'] }}"
+                                        class="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:border-white/50 hover:bg-white/20"
+                                    >
+                                        @include('partials.social-icon', ['name' => $social['key'], 'class' => 'h-4 w-4'])
+                                    </a>
                             </li>
                         @endforeach
                     </ul>
@@ -95,6 +96,12 @@
                     </li>
                     <li>
                         <a href="{{ route('about') }}" class="transition hover:text-white focus-visible:text-white">About Blinzone</a>
+                    </li>
+                    <li>
+                        <a href="{{ route('faq') }}" class="transition hover:text-white focus-visible:text-white">FAQ</a>
+                    </li>
+                    <li>
+                        <a href="{{ route('blog') }}" class="transition hover:text-white focus-visible:text-white">Blog</a>
                     </li>
                     <li>
                         <a href="{{ route('contact') }}" class="transition hover:text-white focus-visible:text-white">Contact support</a>
