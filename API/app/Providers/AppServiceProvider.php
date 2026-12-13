@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\View;
+use App\Http\Controllers\Web\SiteController;
 
 use App\Repository\Menu\MenuRepository;
 use App\Repository\Menu\MenuInterface;
@@ -37,6 +39,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        View::composer('partials.header', function ($view) {
+            static $cachedNavData = null;
+            if ($cachedNavData === null) {
+                $cachedNavData = SiteController::getNavigationData();
+            }
+            $view->with('navCategories', $cachedNavData['categories']);
+            $view->with('navServiceNames', $cachedNavData['serviceNames']);
+        });
     }
 }
