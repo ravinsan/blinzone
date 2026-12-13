@@ -13,7 +13,7 @@
     <span class="rounded-full bg-blue-50 px-3.5 py-1 text-xs font-semibold text-blue-700">
         404 Error
     </span>
-    <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-5xl">
+    <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[lab(11_5.92_-30.18)] sm:text-5xl">
         Page Not Found
     </h1>
     <p class="mt-3 max-w-md text-sm text-zinc-600">
@@ -23,13 +23,13 @@
     <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a
             href="{{ route('home') }}"
-            class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+            class="rounded-xl bg-[lab(10_7.05_-29.47)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
         >
             Back to Homepage
         </a>
         <a
             href="{{ route('contact') }}"
-            class="rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50"
+            class="rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-[lab(11_5.92_-30.18)] transition hover:bg-zinc-50"
         >
             Contact Support
         </a>

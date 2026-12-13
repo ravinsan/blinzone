@@ -49,7 +49,7 @@
                         <span class="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-sm font-bold text-blue-700">
                             01
                         </span>
-                        <h3 class="mt-3 font-bold text-zinc-900">
+                        <h3 class="mt-3 font-bold text-[lab(11_5.92_-30.18)]">
                             Factory Work Categories
                         </h3>
                         <p class="mt-2 text-sm leading-6 text-zinc-600">
@@ -61,7 +61,7 @@
                         <span class="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-sm font-bold text-blue-700">
                             02
                         </span>
-                        <h3 class="mt-3 font-bold text-zinc-900">
+                        <h3 class="mt-3 font-bold text-[lab(11_5.92_-30.18)]">
                             Discuss Project Scope
                         </h3>
                         <p class="mt-2 text-sm leading-6 text-zinc-600">
@@ -73,7 +73,7 @@
                         <span class="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-sm font-bold text-blue-700">
                             03
                         </span>
-                        <h3 class="mt-3 font-bold text-zinc-900">
+                        <h3 class="mt-3 font-bold text-[lab(11_5.92_-30.18)]">
                             For Businesses and Providers
                         </h3>
                         <p class="mt-2 text-sm leading-6 text-zinc-600">
@@ -96,7 +96,7 @@
             </div>
             <a
                 href="{{ route('contact') }}"
-                class="inline-flex w-fit rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+                class="inline-flex w-fit rounded-lg bg-[lab(10_7.05_-29.47)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
             >
                 Contact our team
             </a>

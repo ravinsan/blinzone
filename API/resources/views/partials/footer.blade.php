@@ -18,7 +18,7 @@
     ];
 @endphp
 
-<footer class="bg-blue-800 text-blue-50">
+<footer class="bg-[lab(10_7.05_-29.47)] text-blue-50">
     <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col gap-5 border-b border-white/15 py-8 sm:flex-row sm:items-center sm:justify-between sm:py-9">
             <div>

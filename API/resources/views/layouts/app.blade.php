@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-white text-zinc-900">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-white text-[lab(11_5.92_-30.18)]">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -58,7 +58,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-full flex flex-col bg-white text-zinc-900 antialiased">
+<body class="min-h-full flex flex-col bg-white text-[lab(11_5.92_-30.18)] antialiased">
     @include('partials.header')
 
     <main class="flex-1 bg-white">
