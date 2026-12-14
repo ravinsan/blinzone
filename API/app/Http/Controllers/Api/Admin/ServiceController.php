@@ -10,6 +10,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Models\Service;
+use Illuminate\Support\Facades\File;
 
 class ServiceController extends Controller
 {
@@ -69,8 +70,7 @@ class ServiceController extends Controller
             'pincode'            => 'nullable|string',
         ]);
 
-        unset($data['image']);
-
+       
         $data['slug'] = $this->makeUniqueSlug($data['slug'] ?? $data['name']);
         $data['subcategory_id'] = $request->subcategory_id ?? 0;
         $data['price'] = $request->price ?? 0;
@@ -84,9 +84,25 @@ class ServiceController extends Controller
         $data['created_by'] = $request->user()->id;
         $data['updated_by'] = $request->user()->id;
 
-        if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('services', 'public');
-        }
+        $image = '';
+            if($request->hasFile('image'))
+            {
+                $file = $request->file('image');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $image = uniqid().$filename;
+                    $destinationPath = public_path('/services/');
+                    $file->move($destinationPath, $image);
+                }
+                else
+                {
+                    return $this->errorResponse('Image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
+            }
+        
+        $data['image'] = !empty($image) ? asset('public/services/'.$image) : null;   
 
         $service = Service::create($data);
         SEO::createForPage($service->id, 2);
@@ -106,7 +122,7 @@ class ServiceController extends Controller
         }
 
         if ($service->image) {
-            $service->image = url('storage/' . $service->image);
+            $service->image = $service->image;
         }
 
         return $this->successResponse($service, 'Service fetched successfully.');
@@ -142,7 +158,7 @@ class ServiceController extends Controller
             'is_verified'        => 'sometimes|boolean',
         ]);
 
-        unset($data['image']);
+        
 
         if (array_key_exists('slug', $request->all()) || array_key_exists('name', $data)) {
             $slugSource = $data['slug'] ?? $data['name'] ?? $service->name;
@@ -151,17 +167,36 @@ class ServiceController extends Controller
 
         $data['updated_by'] = $request->user()->id;
 
-        $oldImage = $service->image;
+        // New image
+            if($request->hasFile('image'))
+            {
+                $oldimage = Service::where('id', $id)->value('image');
+                $arr = explode("/", $oldimage);
+                
 
-        if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('services', 'public');
-        }
+                File::delete('services/' . $arr[count($arr) - 1]);
+
+                $file = $request->file('image');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $image = uniqid().$filename;
+                    $destinationPath = public_path('/services/');
+                    $file->move($destinationPath, $image);
+                }
+                else
+                {
+                    return $this->errorResponse('Image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
+            }else{
+                $imagenull = Service::where('id', $id)->value('image');
+            }
+
+            $data['image'] = !empty($image) ? asset('public/services/'.$image) : $imagenull;
 
         $service->update($data);
 
-        if (isset($data['image']) && $oldImage) {
-            Storage::disk('public')->delete($oldImage);
-        }
 
         return $this->successResponse(
             $service->fresh()->load(['vendor', 'category', 'subcategory', 'unit']),
@@ -180,9 +215,6 @@ class ServiceController extends Controller
         $image = $service->image;
         $service->delete();
 
-        if ($image) {
-            Storage::disk('public')->delete($image);
-        }
 
         return $this->successResponse(null, 'Service deleted successfully.');
     }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\VendorBankDetail;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
@@ -27,7 +28,7 @@ class VendorBankDetailController extends Controller
 
             $bankDetails->getCollection()->transform(function ($detail) {
                 if ($detail->qr_code_image) {
-                    $detail->qr_code_image = url('storage/' . $detail->qr_code_image);
+                    $detail->qr_code_image = $detail->qr_code_image;
                 }
 
                 return $detail;
@@ -66,9 +67,24 @@ class VendorBankDetailController extends Controller
                 'upi_id' => $request->upi_id,
             ];
 
-            if ($request->hasFile('qr_code_image')) {
-                $data['qr_code_image'] = $request->file('qr_code_image')->store('vendor-bank-details', 'public');
+            $qr_code_image = '';
+            if($request->hasFile('qr_code_image'))
+            {
+                $file = $request->file('qr_code_image');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $qr_code_image = uniqid().$filename;
+                    $destinationPath = public_path('/vendor-bank-details/');
+                    $file->move($destinationPath, $qr_code_image);
+                }
+                else
+                {
+                    return $this->errorResponse('QR code image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
             }
+            $data['qr_code_image'] = !empty($qr_code_image) ? asset('public/vendor-bank-details/'.$qr_code_image) : null;   
 
             $bankDetail = VendorBankDetail::create($data);
 
@@ -93,7 +109,7 @@ class VendorBankDetailController extends Controller
         }
 
         if ($bankDetail->qr_code_image) {
-            $bankDetail->qr_code_image = url('storage/' . $bankDetail->qr_code_image);
+            $bankDetail->qr_code_image = $bankDetail->qr_code_image;
         }
 
         return $this->successResponse($bankDetail, 'Vendor bank detail fetched successfully.');
@@ -123,13 +139,32 @@ class VendorBankDetailController extends Controller
                 }
             }
 
-            if ($request->hasFile('qr_code_image')) {
-                if ($bankDetail->qr_code_image) {
-                    Storage::disk('public')->delete($bankDetail->qr_code_image);
-                }
+            if($request->hasFile('qr_code_image'))
+            {
+                $oldimage = VendorBankDetail::where('id', $id)->value('qr_code_image');
+                $arr = explode("/", $oldimage);
+                
 
-                $data['qr_code_image'] = $request->file('qr_code_image')->store('vendor-bank-details', 'public');
+                File::delete('vendor-bank-details/' . $arr[count($arr) - 1]);
+
+                $file = $request->file('qr_code_image');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $qr_code_image = uniqid().$filename;
+                    $destinationPath = public_path('/vendor-bank-details/');
+                    $file->move($destinationPath, $qr_code_image);
+                }
+                else
+                {
+                    return $this->errorResponse('QR code image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
+            }else{
+                $qr_code_imagenull = VendorBankDetail::where('id', $id)->value('qr_code_image');
             }
+
+            $data['qr_code_image'] = !empty($qr_code_image) ? asset('public/vendor-bank-details/'.$qr_code_image) : $qr_code_imagenull;
 
             $bankDetail->update($data);
 

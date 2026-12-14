@@ -9,6 +9,7 @@ use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
@@ -54,7 +55,7 @@ class VendorController extends Controller
 
             $vendors->getCollection()->transform(function ($vendor) {
                 if ($vendor->logo) {
-                    $vendor->logo = url('storage/' . $vendor->logo);
+                    $vendor->logo = $vendor->logo;
                 }
 
                 return $vendor;
@@ -105,9 +106,25 @@ class VendorController extends Controller
                 'status' => $request->has('status') ? $request->status : true,
             ];
 
-            if ($request->hasFile('logo')) {
-                $data['logo'] = $request->file('logo')->store('vendors', 'public');
+           $logo = '';
+            if($request->hasFile('logo'))
+            {
+                $file = $request->file('logo');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $logo = uniqid().$filename;
+                    $destinationPath = public_path('/vendor/');
+                    $file->move($destinationPath, $logo);
+                }
+                else
+                {
+                    return $this->errorResponse('Image Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
             }
+        
+        $data['logo'] = !empty($logo) ? asset('public/vendor/'.$logo) : null;
 
             $vendor = DB::transaction(function () use ($data, $categoryAssignments) {
                 $vendor = Vendor::create($data);
@@ -145,7 +162,7 @@ class VendorController extends Controller
         }
 
         if ($vendor->logo) {
-            $vendor->logo = url('storage/' . $vendor->logo);
+            $vendor->logo = $vendor->logo;
         }
 
         return $this->successResponse($vendor, 'Vendor fetched successfully.');
@@ -209,13 +226,33 @@ class VendorController extends Controller
                 $data['status'] = $request->status;
             }
 
-            if ($request->hasFile('logo')) {
-                if ($vendor->logo) {
-                    Storage::disk('public')->delete($vendor->logo);
-                }
 
-                $data['logo'] = $request->file('logo')->store('vendors', 'public');
+            if($request->hasFile('logo'))
+            {
+                $oldlogo = Vendor::where('id', $id)->value('logo');
+                $arr = explode("/", $oldlogo);
+                
+
+                File::delete('vendor/' . $arr[count($arr) - 1]);
+
+                $file = $request->file('logo');
+                $filename = $file->getClientOriginalName();
+                $extesion = $file->getClientOriginalExtension();
+                if($extesion=='jpg' || $extesion=='jpeg' || $extesion=='png' || $extesion=='webp')
+                {
+                    $logo = uniqid().$filename;
+                    $destinationPath = public_path('/vendor/');
+                    $file->move($destinationPath, $logo);
+                }
+                else
+                {
+                    return $this->errorResponse('Logo Extension is not valid, Please upload the jpg, jpeg and png file only.', 422);
+                }
+            }else{
+                $logonull = Vendor::where('id', $id)->value('logo');
             }
+
+            $data['logo'] = !empty($logo) ? asset('public/vendor/'.$logo) : $logonull;
 
             DB::transaction(function () use ($vendor, $data, $categoryAssignments) {
                 $vendor->update($data);
@@ -244,10 +281,6 @@ class VendorController extends Controller
 
             if (!$vendor) {
                 return $this->errorResponse('Vendor not found.', 404);
-            }
-
-            if ($vendor->logo) {
-                Storage::disk('public')->delete($vendor->logo);
             }
 
             $vendor->addresses()->delete();
