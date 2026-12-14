@@ -51,6 +51,24 @@ class AgentDiscoveryController extends Controller
                         ['href' => $base . '/health', 'type' => 'application/json'],
                     ],
                 ],
+                [
+                    'anchor' => $base . '/mcp',
+                    'service-doc' => [
+                        ['href' => $base . '/.well-known/mcp/server-card.json', 'type' => 'application/json'],
+                    ],
+                    'status' => [
+                        ['href' => $base . '/health', 'type' => 'application/json'],
+                    ],
+                ],
+                [
+                    'anchor' => $base . '/a2a',
+                    'service-doc' => [
+                        ['href' => $base . '/.well-known/agent-card.json', 'type' => 'application/json'],
+                    ],
+                    'status' => [
+                        ['href' => $base . '/health', 'type' => 'application/json'],
+                    ],
+                ],
             ],
         ];
 
@@ -200,6 +218,10 @@ agent:
   Machine-readable description of public discovery and India state/city lookup endpoints.
 - **Agent Skills Index (`GET /.well-known/agent-skills/index.json`)**
   Discoverable `SKILL.md` guides with verified `sha256` digests.
+- **MCP Server (`GET /.well-known/mcp/server-card.json`, `POST /mcp`)**
+  Stateless JSON-RPC 2.0 Model Context Protocol endpoint exposing `find_industrial_services` and `list_industrial_categories`.
+- **A2A Agent (`GET /.well-known/agent-card.json`, `POST /a2a`)**
+  Agent2Agent discovery card and JSON-RPC `message/send` task endpoint for industrial service discovery.
 - **Markdown Content Negotiation**
   Send `Accept: text/markdown` on any public HTML route (`/`, `/services`, `/services/{slug}`, `/about`, `/faq`, `/contact`, `/privacy`, `/terms`) to receive clean Markdown instead of HTML.
 - **Health Check (`GET /health`)**
@@ -221,50 +243,10 @@ MD;
     {
         $base = $this->baseUrl($request);
         $query = trim((string) $request->query('q', ''));
-        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $query);
-
-        $categories = [];
-        $services = [];
-
-        try {
-            $catQuery = Category::select('id', 'name', 'slug', 'description')
-                ->where('status', 1)
-                ->where(fn ($q) => $q->whereNull('parent_id')->orWhere('parent_id', 0))
-                ->orderBy('order_no', 'asc');
-
-            if ($escaped !== '') {
-                $catQuery->where(function ($q) use ($escaped) {
-                    $q->where('name', 'like', "%{$escaped}%")
-                        ->orWhere('description', 'like', "%{$escaped}%");
-                });
-            }
-
-            $categories = $catQuery->limit(15)->get();
-
-            $svcQuery = Service::with(['category:id,name,slug', 'subcategory:id,name,slug'])
-                ->select('id', 'category_id', 'subcategory_id', 'name', 'slug', 'short_description', 'description')
-                ->where('status', 1)
-                ->where('is_verified', 1)
-                ->orderBy('sort_order', 'asc')
-                ->orderBy('name', 'asc');
-
-            if ($escaped !== '') {
-                $svcQuery->where(function ($q) use ($escaped) {
-                    $q->where('name', 'like', "%{$escaped}%")
-                        ->orWhere('short_description', 'like', "%{$escaped}%")
-                        ->orWhere('description', 'like', "%{$escaped}%")
-                        ->orWhereHas('category', fn ($cq) => $cq->where('name', 'like', "%{$escaped}%"))
-                        ->orWhereHas('subcategory', fn ($sq) => $sq->where('name', 'like', "%{$escaped}%"));
-                });
-            }
-
-            $services = $svcQuery->limit(25)->get();
-        } catch (\Throwable) {
-            // Gracefully fall back to empty DB results so discovery remains responsive
-        }
+        ['categories' => $categories, 'services' => $services] = $this->queryCatalog($query);
 
         $headingLabel = $query !== '' ? $query : 'all industrial services';
-        $lines = [
+        $frontMatter = implode("\n", [
             '---',
             'title: "Search results for: ' . str_replace('"', '\"', $headingLabel) . '"',
             'agent:',
@@ -274,45 +256,9 @@ MD;
             '  documentation: "' . $base . '/docs/api"',
             '---',
             '',
-            '# Search results for: ' . $headingLabel,
-            '',
-        ];
+        ]);
 
-        if (count($categories) > 0) {
-            $lines[] = '## Matching Categories (' . count($categories) . ')';
-            $lines[] = '';
-            foreach ($categories as $cat) {
-                $slug = trim((string) $cat->slug) ?: Str::slug((string) $cat->name);
-                $url = $base . '/services?category=' . urlencode($slug);
-                $desc = trim((string) ($cat->description ?? ''));
-                $lines[] = '- [' . $cat->name . '](' . $url . ')' . ($desc !== '' ? ' — ' . Str::limit($desc, 140) : '');
-            }
-            $lines[] = '';
-        }
-
-        if (count($services) > 0) {
-            $lines[] = '## Matching Services (' . count($services) . ')';
-            $lines[] = '';
-            foreach ($services as $svc) {
-                $slug = trim((string) $svc->slug) ?: Str::slug((string) $svc->name);
-                $url = $base . '/services/' . urlencode($slug);
-                $catName = trim((string) ($svc->subcategory->name ?? $svc->category->name ?? ''));
-                $summary = trim(strip_tags((string) ($svc->short_description ?: $svc->description ?: '')));
-                $meta = $catName !== '' ? " ({$catName})" : '';
-                $lines[] = '- [' . $svc->name . '](' . $url . ')' . $meta . ($summary !== '' ? ' — ' . Str::limit($summary, 160) : '');
-            }
-            $lines[] = '';
-        }
-
-        if (count($categories) === 0 && count($services) === 0) {
-            $lines[] = 'No matching industrial categories or services found for `' . $headingLabel . '`.';
-            $lines[] = '';
-            $lines[] = '- Browse all services: [' . $base . '/services](' . $base . '/services)';
-            $lines[] = '- Submit a custom requirement: [' . $base . '/contact](' . $base . '/contact)';
-            $lines[] = '';
-        }
-
-        $body = implode("\n", $lines);
+        $body = $frontMatter . $this->formatSearchMarkdown($query, $categories, $services, $base);
 
         return response($body, 200, [
             'Content-Type' => 'text/markdown; charset=UTF-8',
@@ -384,16 +330,17 @@ MD;
         $siteName = config('blinzone.name', 'Blinzone');
 
         $payload = [
-            'specVersion' => '0.1',
+            'specVersion' => '1.0',
             'host' => [
-                'name' => $siteName,
+                'identifier' => "urn:air:{$domain}",
+                'displayName' => $siteName,
                 'domain' => $domain,
                 'url' => $base,
                 'description' => config('blinzone.description'),
             ],
             'entries' => [
                 [
-                    'id' => "urn:air:{$domain}:search:industrial-services",
+                    'identifier' => "urn:air:{$domain}:search:industrial-services",
                     'displayName' => "{$siteName} Search for Agents",
                     'type' => 'text/markdown',
                     'url' => $base . '/.well-known/search?q={query}',
@@ -404,7 +351,27 @@ MD;
                     ],
                 ],
                 [
-                    'id' => "urn:air:{$domain}:api:public-discovery",
+                    'identifier' => "urn:air:{$domain}:mcp:catalog",
+                    'displayName' => "{$siteName} MCP Server",
+                    'type' => 'application/json',
+                    'url' => $base . '/.well-known/mcp/server-card.json',
+                    'representativeQueries' => [
+                        'Call MCP tools to search industrial contractors and services on Blinzone',
+                        'List all Blinzone industrial service categories via MCP',
+                    ],
+                ],
+                [
+                    'identifier' => "urn:air:{$domain}:a2a:concierge",
+                    'displayName' => "{$siteName} A2A Agent",
+                    'type' => 'application/json',
+                    'url' => $base . '/.well-known/agent-card.json',
+                    'representativeQueries' => [
+                        'Ask the Blinzone A2A agent to find PEB shed or steel fabrication services',
+                        'Request industrial project enquiry guidance via Agent2Agent protocol',
+                    ],
+                ],
+                [
+                    'identifier' => "urn:air:{$domain}:api:public-discovery",
                     'displayName' => "{$siteName} Public Discovery OpenAPI",
                     'type' => 'application/openapi+json',
                     'url' => $base . '/openapi.json',
@@ -414,7 +381,7 @@ MD;
                     ],
                 ],
                 [
-                    'id' => "urn:air:{$domain}:web:services-catalog",
+                    'identifier' => "urn:air:{$domain}:web:services-catalog",
                     'displayName' => "{$siteName} Industrial Services Directory",
                     'type' => 'text/html',
                     'url' => $base . '/services',
@@ -424,7 +391,7 @@ MD;
                     ],
                 ],
                 [
-                    'id' => "urn:air:{$domain}:skills:discovery-index",
+                    'identifier' => "urn:air:{$domain}:skills:discovery-index",
                     'displayName' => "{$siteName} Agent Skills Index",
                     'type' => 'application/json',
                     'url' => $base . '/.well-known/agent-skills/index.json',
@@ -436,14 +403,213 @@ MD;
             ],
         ];
 
-        return response(
-            json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n",
-            200,
-            [
-                'Content-Type' => 'application/json; charset=UTF-8',
-                'Access-Control-Allow-Origin' => '*',
-            ]
-        );
+        return $this->jsonCorsResponse($payload);
+    }
+
+    public function mcpServerCard(Request $request): Response
+    {
+        $base = $this->baseUrl($request);
+        $siteName = config('blinzone.name', 'Blinzone');
+
+        $payload = [
+            '$schema' => 'https://static.modelcontextprotocol.io/schemas/server-card/v1.json',
+            'version' => '1.0',
+            'protocolVersion' => '2025-03-26',
+            'serverInfo' => [
+                'name' => 'blinzone-industrial-marketplace',
+                'title' => "{$siteName} Industrial Marketplace",
+                'version' => '1.0.0',
+            ],
+            'description' => config('blinzone.description'),
+            'transport' => [
+                'type' => 'streamable-http',
+                'endpoint' => $base . '/mcp',
+            ],
+            'remotes' => [
+                [
+                    'type' => 'streamable-http',
+                    'url' => $base . '/mcp',
+                ],
+            ],
+            'capabilities' => [
+                'tools' => [
+                    'listChanged' => false,
+                ],
+            ],
+            'tools' => $this->mcpToolDefinitions(),
+        ];
+
+        return $this->jsonCorsResponse($payload);
+    }
+
+    public function mcpEndpoint(Request $request): Response
+    {
+        if ($request->isMethod('OPTIONS')) {
+            return $this->corsPreflightResponse('POST, OPTIONS');
+        }
+
+        $body = json_decode((string) $request->getContent(), true);
+        if (!is_array($body) || ($body['jsonrpc'] ?? null) !== '2.0' || !isset($body['method'])) {
+            return $this->jsonRpcError($body['id'] ?? null, -32700, 'Invalid JSON-RPC 2.0 request payload');
+        }
+
+        $id = $body['id'] ?? null;
+        $method = (string) $body['method'];
+        $params = is_array($body['params'] ?? null) ? $body['params'] : [];
+
+        if ($method === 'notifications/initialized') {
+            return response('', 202, $this->corsHeaders());
+        }
+
+        if ($method === 'initialize') {
+            return $this->jsonRpcSuccess($id, [
+                'protocolVersion' => '2025-03-26',
+                'capabilities' => [
+                    'tools' => ['listChanged' => false],
+                ],
+                'serverInfo' => [
+                    'name' => 'blinzone-industrial-marketplace',
+                    'version' => '1.0.0',
+                ],
+            ]);
+        }
+
+        if ($method === 'ping') {
+            return $this->jsonRpcSuccess($id, new \stdClass());
+        }
+
+        if ($method === 'tools/list') {
+            return $this->jsonRpcSuccess($id, [
+                'tools' => $this->mcpToolDefinitions(),
+            ]);
+        }
+
+        if ($method === 'tools/call') {
+            $toolName = (string) ($params['name'] ?? '');
+            $args = is_array($params['arguments'] ?? null) ? $params['arguments'] : [];
+            $base = $this->baseUrl($request);
+
+            if ($toolName === 'find_industrial_services') {
+                $query = trim((string) ($args['query'] ?? ''));
+                ['categories' => $categories, 'services' => $services] = $this->queryCatalog($query);
+                $markdown = $this->formatSearchMarkdown($query, $categories, $services, $base);
+
+                return $this->jsonRpcSuccess($id, [
+                    'content' => [['type' => 'text', 'text' => $markdown]],
+                    'isError' => false,
+                ]);
+            }
+
+            if ($toolName === 'list_industrial_categories') {
+                ['categories' => $categories] = $this->queryCatalog('');
+                $markdown = $this->formatSearchMarkdown('', $categories, [], $base);
+
+                return $this->jsonRpcSuccess($id, [
+                    'content' => [['type' => 'text', 'text' => $markdown]],
+                    'isError' => false,
+                ]);
+            }
+
+            return $this->jsonRpcError($id, -32602, "Unknown MCP tool: {$toolName}");
+        }
+
+        return $this->jsonRpcError($id, -32601, "Method not found: {$method}");
+    }
+
+    public function a2aAgentCard(Request $request): Response
+    {
+        $base = $this->baseUrl($request);
+        $siteName = config('blinzone.name', 'Blinzone');
+
+        $payload = [
+            'name' => "{$siteName} Industrial Marketplace Agent",
+            'description' => config('blinzone.description'),
+            'version' => '1.0.0',
+            'supportedInterfaces' => [
+                [
+                    'url' => $base . '/a2a',
+                    'protocolBinding' => 'JSONRPC',
+                    'protocolVersion' => '1.0',
+                ],
+            ],
+            'capabilities' => [
+                'streaming' => false,
+                'pushNotifications' => false,
+                'stateTransitionHistory' => false,
+            ],
+            'defaultInputModes' => ['text/plain'],
+            'defaultOutputModes' => ['text/plain', 'text/markdown'],
+            'skills' => [
+                [
+                    'id' => 'find-industrial-services',
+                    'name' => 'Find Industrial Services',
+                    'description' => 'Search active Blinzone industrial categories and verified contractor service pages across India.',
+                    'tags' => ['industrial', 'peb', 'fabrication', 'electrical', 'india'],
+                ],
+                [
+                    'id' => 'submit-project-enquiry',
+                    'name' => 'Project Enquiry Guidance',
+                    'description' => 'Return structured specifications and web links for submitting factory construction or plant maintenance enquiries.',
+                    'tags' => ['enquiry', 'rfq', 'contractors', 'factory-setup'],
+                ],
+            ],
+        ];
+
+        return $this->jsonCorsResponse($payload);
+    }
+
+    public function a2aEndpoint(Request $request): Response
+    {
+        if ($request->isMethod('OPTIONS')) {
+            return $this->corsPreflightResponse('POST, OPTIONS');
+        }
+
+        $body = json_decode((string) $request->getContent(), true);
+        if (!is_array($body) || ($body['jsonrpc'] ?? null) !== '2.0' || !isset($body['method'])) {
+            return $this->jsonRpcError($body['id'] ?? null, -32700, 'Invalid JSON-RPC 2.0 request payload');
+        }
+
+        $id = $body['id'] ?? null;
+        $method = (string) $body['method'];
+        $params = is_array($body['params'] ?? null) ? $body['params'] : [];
+
+        if (!in_array($method, ['message/send', 'tasks/send'], true)) {
+            return $this->jsonRpcError($id, -32601, "Unsupported A2A method: {$method}");
+        }
+
+        $parts = $params['message']['parts'] ?? [];
+        $textChunks = [];
+        if (is_array($parts)) {
+            foreach ($parts as $part) {
+                if (is_array($part) && isset($part['text']) && is_string($part['text'])) {
+                    $textChunks[] = trim($part['text']);
+                }
+            }
+        }
+
+        $query = trim(implode(' ', array_filter($textChunks)));
+        $base = $this->baseUrl($request);
+        ['categories' => $categories, 'services' => $services] = $this->queryCatalog($query);
+        $markdown = $this->formatSearchMarkdown($query, $categories, $services, $base)
+            . "\n\nDirect enquiry page: {$base}/contact";
+
+        return $this->jsonRpcSuccess($id, [
+            'id' => (string) ($params['id'] ?? Str::uuid()),
+            'contextId' => (string) ($params['message']['contextId'] ?? Str::uuid()),
+            'status' => [
+                'state' => 'completed',
+                'timestamp' => now()->toAtomString(),
+            ],
+            'artifacts' => [
+                [
+                    'artifactId' => 'blinzone-catalog-results',
+                    'name' => 'Blinzone Industrial Catalog Results',
+                    'parts' => [
+                        ['kind' => 'text', 'text' => $markdown],
+                    ],
+                ],
+            ],
+        ]);
     }
 
     public function poppy(Request $request): Response
@@ -472,6 +638,176 @@ MD;
     private function baseUrl(Request $request): string
     {
         return rtrim($request->getSchemeAndHttpHost(), '/');
+    }
+
+    private function queryCatalog(string $query): array
+    {
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $query);
+        $categories = [];
+        $services = [];
+
+        try {
+            $catQuery = Category::select('id', 'name', 'slug', 'description')
+                ->where('status', 1)
+                ->where(fn ($q) => $q->whereNull('parent_id')->orWhere('parent_id', 0))
+                ->orderBy('order_no', 'asc');
+
+            if ($escaped !== '') {
+                $catQuery->where(function ($q) use ($escaped) {
+                    $q->where('name', 'like', "%{$escaped}%")
+                        ->orWhere('description', 'like', "%{$escaped}%");
+                });
+            }
+
+            $categories = $catQuery->limit(15)->get();
+
+            $svcQuery = Service::with(['category:id,name,slug', 'subcategory:id,name,slug'])
+                ->select('id', 'category_id', 'subcategory_id', 'name', 'slug', 'short_description', 'description')
+                ->where('status', 1)
+                ->where('is_verified', 1)
+                ->orderBy('sort_order', 'asc')
+                ->orderBy('name', 'asc');
+
+            if ($escaped !== '') {
+                $svcQuery->where(function ($q) use ($escaped) {
+                    $q->where('name', 'like', "%{$escaped}%")
+                        ->orWhere('short_description', 'like', "%{$escaped}%")
+                        ->orWhere('description', 'like', "%{$escaped}%")
+                        ->orWhereHas('category', fn ($cq) => $cq->where('name', 'like', "%{$escaped}%"))
+                        ->orWhereHas('subcategory', fn ($sq) => $sq->where('name', 'like', "%{$escaped}%"));
+                });
+            }
+
+            $services = $svcQuery->limit(25)->get();
+        } catch (\Throwable) {
+            // Gracefully fall back to empty DB results so discovery remains responsive
+        }
+
+        return ['categories' => $categories, 'services' => $services];
+    }
+
+    private function formatSearchMarkdown(string $query, iterable $categories, iterable $services, string $base): string
+    {
+        $headingLabel = $query !== '' ? $query : 'all industrial services';
+        $lines = ['# Search results for: ' . $headingLabel, ''];
+
+        $catList = is_array($categories) ? $categories : $categories->all();
+        $svcList = is_array($services) ? $services : $services->all();
+
+        if (count($catList) > 0) {
+            $lines[] = '## Matching Categories (' . count($catList) . ')';
+            $lines[] = '';
+            foreach ($catList as $cat) {
+                $slug = trim((string) $cat->slug) ?: Str::slug((string) $cat->name);
+                $url = $base . '/services?category=' . urlencode($slug);
+                $desc = trim((string) ($cat->description ?? ''));
+                $lines[] = '- [' . $cat->name . '](' . $url . ')' . ($desc !== '' ? ' — ' . Str::limit($desc, 140) : '');
+            }
+            $lines[] = '';
+        }
+
+        if (count($svcList) > 0) {
+            $lines[] = '## Matching Services (' . count($svcList) . ')';
+            $lines[] = '';
+            foreach ($svcList as $svc) {
+                $slug = trim((string) $svc->slug) ?: Str::slug((string) $svc->name);
+                $url = $base . '/services/' . urlencode($slug);
+                $catName = trim((string) ($svc->subcategory->name ?? $svc->category->name ?? ''));
+                $summary = trim(strip_tags((string) ($svc->short_description ?: $svc->description ?: '')));
+                $meta = $catName !== '' ? " ({$catName})" : '';
+                $lines[] = '- [' . $svc->name . '](' . $url . ')' . $meta . ($summary !== '' ? ' — ' . Str::limit($summary, 160) : '');
+            }
+            $lines[] = '';
+        }
+
+        if (count($catList) === 0 && count($svcList) === 0) {
+            $lines[] = 'No matching industrial categories or services found for `' . $headingLabel . '`.';
+            $lines[] = '';
+            $lines[] = '- Browse all services: [' . $base . '/services](' . $base . '/services)';
+            $lines[] = '- Submit a custom requirement: [' . $base . '/contact](' . $base . '/contact)';
+            $lines[] = '';
+        }
+
+        return implode("\n", $lines);
+    }
+
+    private function mcpToolDefinitions(): array
+    {
+        return [
+            [
+                'name' => 'find_industrial_services',
+                'description' => 'Search Blinzone industrial categories and verified contractor services across India by keyword.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'query' => [
+                            'type' => 'string',
+                            'description' => 'Industrial service keyword (e.g. PEB shed, steel fabrication, boiler, electrical panel).',
+                        ],
+                    ],
+                    'required' => ['query'],
+                ],
+            ],
+            [
+                'name' => 'list_industrial_categories',
+                'description' => 'List active top-level industrial service categories on Blinzone.',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => new \stdClass(),
+                ],
+            ],
+        ];
+    }
+
+    private function corsHeaders(): array
+    {
+        return [
+            'Access-Control-Allow-Origin' => '*',
+            'Access-Control-Allow-Methods' => 'GET, POST, OPTIONS',
+            'Access-Control-Allow-Headers' => 'Content-Type, Accept, Mcp-Session-Id',
+        ];
+    }
+
+    private function corsPreflightResponse(string $methods): Response
+    {
+        return response('', 204, [
+            'Access-Control-Allow-Origin' => '*',
+            'Access-Control-Allow-Methods' => $methods,
+            'Access-Control-Allow-Headers' => 'Content-Type, Accept, Mcp-Session-Id',
+        ]);
+    }
+
+    private function jsonCorsResponse(array $payload, int $status = 200): Response
+    {
+        return response(
+            json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n",
+            $status,
+            array_merge(
+                ['Content-Type' => 'application/json; charset=UTF-8'],
+                $this->corsHeaders()
+            )
+        );
+    }
+
+    private function jsonRpcSuccess(mixed $id, mixed $result): Response
+    {
+        return $this->jsonCorsResponse([
+            'jsonrpc' => '2.0',
+            'id' => $id,
+            'result' => $result,
+        ]);
+    }
+
+    private function jsonRpcError(mixed $id, int $code, string $message): Response
+    {
+        return $this->jsonCorsResponse([
+            'jsonrpc' => '2.0',
+            'id' => $id,
+            'error' => [
+                'code' => $code,
+                'message' => $message,
+            ],
+        ], 400);
     }
 
     private function buildSkillMarkdown(string $skill, string $base): string

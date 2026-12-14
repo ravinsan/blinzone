@@ -37,7 +37,15 @@ Route::prefix('.well-known')->group(function () {
     Route::get('/poppy.json', [AgentDiscoveryController::class, 'poppy'])->name('agent.poppy');
     Route::get('/agent-skills/index.json', [AgentDiscoveryController::class, 'agentSkillsIndex'])->name('agent.skills-index');
     Route::get('/agent-skills/{skill}/SKILL.md', [AgentDiscoveryController::class, 'agentSkillMarkdown'])->name('agent.skill-md');
+    Route::get('/mcp/server-card.json', [AgentDiscoveryController::class, 'mcpServerCard'])->name('agent.mcp-card');
+    Route::get('/agent-card.json', [AgentDiscoveryController::class, 'a2aAgentCard'])->name('agent.a2a-card');
 });
+Route::match(['POST', 'OPTIONS'], '/mcp', [AgentDiscoveryController::class, 'mcpEndpoint'])
+    ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class])
+    ->name('agent.mcp');
+Route::match(['POST', 'OPTIONS'], '/a2a', [AgentDiscoveryController::class, 'a2aEndpoint'])
+    ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class])
+    ->name('agent.a2a');
 
 // Web AJAX / Form endpoints (session + CSRF protected)
 Route::prefix('web')->group(function () {
