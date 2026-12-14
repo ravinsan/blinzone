@@ -11,6 +11,7 @@
         aria-expanded="false"
         aria-controls="{{ $id }}-suggestions"
         placeholder="Search factory and industrial services"
+        toolparamdescription="Search keywords describing an industrial service or factory work requirement"
         class="{{ $inputClass }}"
     >
     <ul

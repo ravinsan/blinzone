@@ -661,6 +661,64 @@ function initFaqToggleAll() {
   });
 }
 
+function initWebMcpTools() {
+  if (typeof document === 'undefined' || !document.modelContext || typeof document.modelContext.registerTool !== 'function') {
+    return;
+  }
+
+  const controller = new AbortController();
+  const signal = controller.signal;
+
+  window.addEventListener('pagehide', () => controller.abort(), { once: true });
+
+  const registerSafe = (definition) => {
+    try {
+      Promise.resolve(document.modelContext.registerTool(definition, { signal })).catch(() => {});
+    } catch {
+      // Ignore if host browser rejects duplicate or unsupported registrations
+    }
+  };
+
+  registerSafe({
+    name: 'find_industrial_services',
+    description: 'Search Blinzone industrial services and factory categories across India and return Markdown results.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description: 'Industrial service keywords (e.g. PEB shed, steel fabrication, boiler, electrical, HVAC).',
+        },
+      },
+      required: ['query'],
+    },
+    async execute(args) {
+      const q = typeof args?.query === 'string' ? args.query.trim() : '';
+      const res = await fetch(`/.well-known/search?q=${encodeURIComponent(q)}`, {
+        headers: { Accept: 'text/markdown' },
+      });
+      const text = await res.text();
+      return { content: [{ type: 'text', text }] };
+    },
+  });
+
+  registerSafe({
+    name: 'list_industrial_categories',
+    description: 'List active industrial service names and categories currently available on Blinzone.',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+    },
+    async execute() {
+      const res = await fetch('/.well-known/search?q=', {
+        headers: { Accept: 'text/markdown' },
+      });
+      const text = await res.text();
+      return { content: [{ type: 'text', text }] };
+    },
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initMobileDrawer();
   initCategoryNavigation();
@@ -670,4 +728,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initConsultationForms();
   initVendorRegistrationForms();
   initFaqToggleAll();
+  initWebMcpTools();
 });

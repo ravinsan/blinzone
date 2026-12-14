@@ -223,6 +223,8 @@
                 <form
                     action="{{ route('search') }}"
                     role="search"
+                    toolname="quick_search_services"
+                    tooldescription="Search Blinzone industrial services by keyword."
                     class="absolute right-0 top-10 z-30 flex w-[min(32rem,calc(100vw-2rem))] gap-2 rounded-xl border border-zinc-200 bg-white p-2.5 shadow-xl"
                 >
                     @include('partials.service-search-input', [

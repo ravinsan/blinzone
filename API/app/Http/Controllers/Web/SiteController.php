@@ -954,6 +954,7 @@ class SiteController extends Controller
             'Allow: /',
             'Disallow: /api/',
             'Disallow: /web/',
+            'Content-Signal: ai-train=no, search=yes, ai-input=yes',
             'Sitemap: ' . url('/sitemap.xml'),
         ];
 

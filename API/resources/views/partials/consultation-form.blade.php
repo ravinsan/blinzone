@@ -4,6 +4,8 @@
 
 <form
     data-consultation-form
+    toolname="submit_project_enquiry"
+    tooldescription="Submit an industrial factory project or service enquiry on Blinzone with contact details, site location, and work scope."
     class="rounded-2xl border border-blue-100 bg-white p-5 shadow-[0_16px_45px_rgba(30,64,175,0.08)] sm:p-7"
 >
     <div class="mb-5">
@@ -22,6 +24,7 @@
                 required
                 maxlength="255"
                 placeholder="Your full name"
+                toolparamdescription="Full name of the buyer or industrial project contact"
                 class="{{ $fieldClassName }}"
             >
         </label>
@@ -35,6 +38,7 @@
                 required
                 maxlength="255"
                 placeholder="you@example.com"
+                toolparamdescription="Business or personal email address for enquiry follow-up"
                 class="{{ $fieldClassName }}"
             >
         </label>
@@ -50,6 +54,7 @@
                 maxlength="18"
                 required
                 placeholder="+91 70115 56425"
+                toolparamdescription="Contact mobile or landline phone number"
                 class="{{ $fieldClassName }}"
             >
         </label>

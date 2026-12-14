@@ -10,7 +10,13 @@
             Search factory and industrial work
         </h1>
 
-        <form action="{{ route('search') }}" role="search" class="mt-6 flex gap-2">
+        <form
+            action="{{ route('search') }}"
+            role="search"
+            toolname="search_industrial_services"
+            tooldescription="Search factory construction, fabrication, electrical, piping, machinery, and plant maintenance services on Blinzone."
+            class="mt-6 flex gap-2"
+        >
             @include('partials.service-search-input', [
                 'id' => 'search-page-service-search',
                 'initialValue' => $query,

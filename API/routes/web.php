@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Web\AgentDiscoveryController;
 use App\Http\Controllers\Web\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,19 @@ Route::get('/thank-you', [SiteController::class, 'thankYou'])->name('thank-you')
 
 Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SiteController::class, 'robots'])->name('robots');
+
+// Agent Discovery, RFC 9727 API Catalog, Search for Agents, ARD & Poppy
+Route::get('/health', [AgentDiscoveryController::class, 'health'])->name('agent.health');
+Route::get('/openapi.json', [AgentDiscoveryController::class, 'openApi'])->name('agent.openapi');
+Route::get('/docs/api', [AgentDiscoveryController::class, 'apiDocs'])->name('agent.docs');
+Route::prefix('.well-known')->group(function () {
+    Route::get('/api-catalog', [AgentDiscoveryController::class, 'apiCatalog'])->name('agent.api-catalog');
+    Route::get('/search', [AgentDiscoveryController::class, 'searchForAgents'])->name('agent.search');
+    Route::get('/ai-catalog.json', [AgentDiscoveryController::class, 'ardCatalog'])->name('agent.ai-catalog');
+    Route::get('/poppy.json', [AgentDiscoveryController::class, 'poppy'])->name('agent.poppy');
+    Route::get('/agent-skills/index.json', [AgentDiscoveryController::class, 'agentSkillsIndex'])->name('agent.skills-index');
+    Route::get('/agent-skills/{skill}/SKILL.md', [AgentDiscoveryController::class, 'agentSkillMarkdown'])->name('agent.skill-md');
+});
 
 // Web AJAX / Form endpoints (session + CSRF protected)
 Route::prefix('web')->group(function () {
