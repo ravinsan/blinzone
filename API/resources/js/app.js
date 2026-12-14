@@ -28,6 +28,60 @@ function extractApiError(data, fallback) {
   return fallback;
 }
 
+function initMobileDrawer() {
+  const toggle = document.querySelector('[data-mobile-menu-toggle]');
+  const closeBtn = document.querySelector('[data-mobile-menu-close]');
+  const drawer = document.querySelector('[data-mobile-menu-drawer]');
+  const backdrop = document.querySelector('[data-mobile-menu-backdrop]');
+  if (!toggle || !drawer) return;
+
+  const openIcon = toggle.querySelector('[data-menu-icon-open]');
+  const closeIcon = toggle.querySelector('[data-menu-icon-close]');
+  let isOpen = false;
+
+  const setOpen = (nextOpen) => {
+    isOpen = nextOpen;
+    drawer.classList.toggle('translate-x-full', !nextOpen);
+    drawer.classList.toggle('translate-x-0', nextOpen);
+
+    if (backdrop) {
+      backdrop.classList.toggle('opacity-0', !nextOpen);
+      backdrop.classList.toggle('pointer-events-none', !nextOpen);
+      backdrop.classList.toggle('opacity-100', nextOpen);
+    }
+
+    document.body.classList.toggle('overflow-hidden', nextOpen);
+    toggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+    toggle.setAttribute('aria-label', nextOpen ? 'Close navigation menu' : 'Open navigation menu');
+    openIcon?.classList.toggle('hidden', nextOpen);
+    closeIcon?.classList.toggle('hidden', !nextOpen);
+  };
+
+  toggle.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setOpen(!isOpen);
+  });
+
+  closeBtn?.addEventListener('click', () => setOpen(false));
+  backdrop?.addEventListener('click', () => setOpen(false));
+
+  drawer.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setOpen(false));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isOpen) {
+      setOpen(false);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 1024 && isOpen) {
+      setOpen(false);
+    }
+  });
+}
+
 function initCategoryNavigation() {
   const nav = document.querySelector('[data-category-nav]');
   if (!nav) return;
@@ -608,6 +662,7 @@ function initFaqToggleAll() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  initMobileDrawer();
   initCategoryNavigation();
   initServiceSearchInputs();
   initHeroCarousel();

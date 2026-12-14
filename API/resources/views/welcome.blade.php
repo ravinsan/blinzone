@@ -75,16 +75,16 @@
             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/25 to-transparent"></div>
         </div>
 
-        <div class="relative mx-auto flex min-h-[380px] max-w-7xl flex-col justify-end px-3 pb-4 pt-24 sm:min-h-[430px] sm:px-6 sm:pb-6 sm:pt-28 lg:min-h-[470px] lg:px-8">
-            <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <div class="relative mx-auto flex min-h-[340px] max-w-7xl flex-col justify-end px-3 pb-4 pt-16 sm:min-h-[420px] sm:px-6 sm:pb-6 sm:pt-24 lg:min-h-[470px] lg:px-8 lg:pt-28">
+            <div class="flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between">
                 {{-- Ultra-Transparent Brand Glass Card --}}
-                <div class="w-full max-w-md rounded-2xl border border-white/30 bg-black/15 p-4 text-white backdrop-blur-[3px] sm:max-w-lg sm:p-5">
+                <div class="mx-auto w-full max-w-md rounded-2xl border border-white/30 bg-black/15 p-3.5 text-white backdrop-blur-[3px] sm:max-w-lg sm:p-5 lg:mx-0">
                     <p class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)] sm:text-xs">
                         <span class="h-1.5 w-1.5 rounded-full bg-orange-400"></span>
                         <span><span class="text-orange-400">{{ config('blinzone.name') }}</span> &middot; Industrial Marketplace</span>
                     </p>
 
-                    <h1 class="mt-1.5 text-xl font-bold leading-snug tracking-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)] sm:text-2xl lg:text-[1.75rem]">
+                    <h1 class="mt-1.5 text-lg font-bold leading-snug tracking-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)] sm:text-2xl lg:text-[1.75rem]">
                         Factory projects, <span class="text-orange-400">from build to operations.</span>
                     </h1>
 
@@ -105,10 +105,10 @@
                         Connect with industrial contractors for setup, fabrication, equipment installation, and plant work.
                     </p>
 
-                    <div class="mt-3.5 flex flex-wrap items-center gap-2">
+                    <div class="mt-3 flex flex-wrap items-center gap-2 sm:mt-3.5">
                         <a
                             href="{{ route('contact') }}"
-                            class="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-[lab(10_7.05_-29.47)] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:border-orange-400 hover:bg-orange-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-sm"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-[lab(10_7.05_-29.47)] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:border-orange-400 hover:bg-orange-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4 sm:text-sm"
                         >
                             Discuss Your Project
                             <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -117,22 +117,22 @@
                         </a>
                         <a
                             href="{{ route('services.index') }}"
-                            class="inline-flex items-center rounded-lg border border-white/45 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-[2px] transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-sm"
+                            class="inline-flex items-center rounded-lg border border-white/45 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-[2px] transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4 sm:text-sm"
                         >
                             Explore Services
                         </a>
                     </div>
                 </div>
 
-                {{-- Minimal Transparent Carousel Controls --}}
-                <div class="flex flex-col items-start gap-2 lg:items-end">
+                {{-- Minimal Transparent Carousel Controls (centered on mobile/tablet, arrows hidden on mobile) --}}
+                <div class="flex flex-col items-center gap-2 lg:items-end">
                     <span
                         data-hero-caption
                         class="inline-flex items-center rounded-full border border-white/30 bg-black/15 px-3 py-1 text-[11px] font-medium text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)] backdrop-blur-[3px] sm:text-xs"
                     >{{ $heroSlides[0]['tag'] }}</span>
 
-                    <div class="flex flex-wrap items-center gap-1 rounded-full border border-white/30 bg-black/15 p-1 backdrop-blur-[3px]">
-                        <div class="flex flex-wrap items-center gap-1" role="tablist" aria-label="Choose project slide">
+                    <div class="flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full border border-white/30 bg-black/15 p-1 backdrop-blur-[3px]">
+                        <div class="flex flex-wrap items-center justify-center gap-0.5 sm:gap-1" role="tablist" aria-label="Choose project slide">
                             @foreach($heroSlides as $index => $slide)
                                 <button
                                     type="button"
@@ -140,14 +140,14 @@
                                     data-slide-tag="{{ $slide['tag'] }}"
                                     aria-label="Show slide {{ $index + 1 }}: {{ $slide['tag'] }}"
                                     aria-selected="{{ $index === 0 ? 'true' : 'false' }}"
-                                    class="cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors sm:text-xs {{ $index === 0 ? 'bg-[lab(10_7.05_-29.47)] text-white' : 'text-white/90 hover:bg-white/15' }}"
+                                    class="cursor-pointer whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-medium transition-colors sm:px-2.5 sm:text-xs {{ $index === 0 ? 'bg-[lab(10_7.05_-29.47)] text-white' : 'text-white/90 hover:bg-white/15' }}"
                                 >
                                     {{ $slide['shortLabel'] }}
                                 </button>
                             @endforeach
                         </div>
 
-                        <div class="flex items-center gap-1 border-l border-white/25 pl-1.5">
+                        <div class="hidden items-center gap-1 border-l border-white/25 pl-1.5 sm:flex">
                             <button
                                 type="button"
                                 data-hero-prev
