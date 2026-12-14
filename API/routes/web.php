@@ -33,6 +33,7 @@ Route::get('/docs/api', [AgentDiscoveryController::class, 'apiDocs'])->name('age
 Route::prefix('.well-known')->group(function () {
     Route::get('/api-catalog', [AgentDiscoveryController::class, 'apiCatalog'])->name('agent.api-catalog');
     Route::get('/search', [AgentDiscoveryController::class, 'searchForAgents'])->name('agent.search');
+    Route::get('/ard.json', [AgentDiscoveryController::class, 'ardCatalog'])->name('agent.ard');
     Route::get('/ai-catalog.json', [AgentDiscoveryController::class, 'ardCatalog'])->name('agent.ai-catalog');
     Route::get('/poppy.json', [AgentDiscoveryController::class, 'poppy'])->name('agent.poppy');
     Route::get('/agent-skills/index.json', [AgentDiscoveryController::class, 'agentSkillsIndex'])->name('agent.skills-index');

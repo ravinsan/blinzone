@@ -129,6 +129,9 @@ function initCategoryNavigation() {
         el.classList.toggle('hidden', idx < count);
       });
     }
+
+    nav.classList.remove('overflow-hidden');
+    nav.classList.add('overflow-visible');
   };
 
   if (typeof ResizeObserver !== 'undefined') {

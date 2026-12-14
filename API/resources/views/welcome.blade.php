@@ -96,7 +96,7 @@
                         >
                             <span
                                 data-rotating-label
-                                class="inline-flex min-h-[1.6rem] items-center rounded-md border border-white/75 border-l-4 border-l-orange-500 bg-white/80 px-2.5 py-0.5 text-xs font-extrabold tracking-wide text-[lab(10_7.05_-29.47)] shadow-xs backdrop-blur-[2px] transition-all duration-300 ease-out motion-reduce:transition-none sm:text-sm lg:text-base translate-y-0 opacity-100"
+                                class="inline-flex h-7 max-w-full items-center truncate rounded-md border border-white/75 border-l-4 border-l-orange-500 bg-white/80 px-2.5 text-xs font-extrabold tracking-wide text-[lab(10_7.05_-29.47)] shadow-xs backdrop-blur-[2px] transition-all duration-300 ease-out motion-reduce:transition-none sm:h-8 sm:text-sm lg:text-base translate-y-0 opacity-100"
                             >{{ $categoryNames[0] }}</span>
                         </div>
                     @endif
@@ -125,17 +125,18 @@
                 </div>
 
                 {{-- Minimal Transparent Carousel Controls (centered on mobile/tablet, arrows hidden on mobile) --}}
-                <div class="flex flex-col items-center gap-2 lg:items-end">
+                <div class="flex max-w-full flex-col items-center gap-2 lg:items-end">
                     <span
                         data-hero-caption
-                        class="inline-flex items-center rounded-full border border-white/30 bg-black/15 px-3 py-1 text-[11px] font-medium text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)] backdrop-blur-[3px] sm:text-xs"
+                        class="inline-flex max-w-full items-center truncate rounded-full border border-white/30 bg-black/15 px-3 py-1 text-[11px] font-medium text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)] backdrop-blur-[3px] sm:text-xs"
                     >{{ $heroSlides[0]['tag'] }}</span>
 
-                    <div class="flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full border border-white/30 bg-black/15 p-1 backdrop-blur-[3px]">
-                        <div class="flex flex-wrap items-center justify-center gap-0.5 sm:gap-1" role="tablist" aria-label="Choose project slide">
+                    <div class="flex max-w-full items-center justify-center gap-1 rounded-full border border-white/30 bg-black/15 p-1 backdrop-blur-[3px]">
+                        <div class="flex max-w-full flex-nowrap items-center justify-center gap-0.5 overflow-x-auto sm:gap-1" role="tablist" aria-label="Choose project slide">
                             @foreach($heroSlides as $index => $slide)
                                 <button
                                     type="button"
+                                    role="tab"
                                     data-hero-dot="{{ $index }}"
                                     data-slide-tag="{{ $slide['tag'] }}"
                                     aria-label="Show slide {{ $index + 1 }}: {{ $slide['tag'] }}"

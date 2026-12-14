@@ -334,26 +334,13 @@ MD;
             'host' => [
                 'identifier' => "urn:air:{$domain}",
                 'displayName' => $siteName,
-                'domain' => $domain,
-                'url' => $base,
-                'description' => config('blinzone.description'),
+                'documentationUrl' => $base . '/docs/api',
             ],
             'entries' => [
                 [
-                    'identifier' => "urn:air:{$domain}:search:industrial-services",
-                    'displayName' => "{$siteName} Search for Agents",
-                    'type' => 'text/markdown',
-                    'url' => $base . '/.well-known/search?q={query}',
-                    'representativeQueries' => [
-                        'Find PEB factory shed construction contractors in India',
-                        'Search MS and SS structural steel fabrication services',
-                        'Locate industrial LT HT electrical panel and boiler piping services',
-                    ],
-                ],
-                [
                     'identifier' => "urn:air:{$domain}:mcp:catalog",
                     'displayName' => "{$siteName} MCP Server",
-                    'type' => 'application/json',
+                    'type' => 'application/mcp-server-card+json',
                     'url' => $base . '/.well-known/mcp/server-card.json',
                     'representativeQueries' => [
                         'Call MCP tools to search industrial contractors and services on Blinzone',
@@ -363,7 +350,7 @@ MD;
                 [
                     'identifier' => "urn:air:{$domain}:a2a:concierge",
                     'displayName' => "{$siteName} A2A Agent",
-                    'type' => 'application/json',
+                    'type' => 'application/a2a-agent-card+json',
                     'url' => $base . '/.well-known/agent-card.json',
                     'representativeQueries' => [
                         'Ask the Blinzone A2A agent to find PEB shed or steel fabrication services',
@@ -371,33 +358,34 @@ MD;
                     ],
                 ],
                 [
-                    'identifier' => "urn:air:{$domain}:api:public-discovery",
-                    'displayName' => "{$siteName} Public Discovery OpenAPI",
-                    'type' => 'application/openapi+json',
-                    'url' => $base . '/openapi.json',
-                    'representativeQueries' => [
-                        'OpenAPI schema for Blinzone search and India state city endpoints',
-                        'Programmatic endpoint documentation for Blinzone marketplace',
-                    ],
-                ],
-                [
-                    'identifier' => "urn:air:{$domain}:web:services-catalog",
-                    'displayName' => "{$siteName} Industrial Services Directory",
-                    'type' => 'text/html',
-                    'url' => $base . '/services',
-                    'representativeQueries' => [
-                        'Browse industrial construction and machinery installation categories',
-                        'Explore factory maintenance, roofing shed, and HVAC services',
-                    ],
-                ],
-                [
                     'identifier' => "urn:air:{$domain}:skills:discovery-index",
                     'displayName' => "{$siteName} Agent Skills Index",
-                    'type' => 'application/json',
+                    'type' => 'application/agent-skills+json',
                     'url' => $base . '/.well-known/agent-skills/index.json',
                     'representativeQueries' => [
                         'List Blinzone agent skills and SKILL.md workflows',
-                        'How agents find industrial services and guide enquiry details',
+                        'Discover machine-readable Blinzone industrial workflows',
+                    ],
+                ],
+                [
+                    'identifier' => "urn:air:{$domain}:skills:find-industrial-services",
+                    'displayName' => 'Find Industrial Services Skill',
+                    'type' => 'text/markdown; profile="urn:air:agent-skills"',
+                    'url' => $base . '/.well-known/agent-skills/find-industrial-services/SKILL.md',
+                    'representativeQueries' => [
+                        'Find PEB factory shed construction contractors in India',
+                        'Search MS and SS structural steel fabrication services',
+                        'Locate industrial LT HT electrical panel and boiler piping services',
+                    ],
+                ],
+                [
+                    'identifier' => "urn:air:{$domain}:skills:submit-project-enquiry",
+                    'displayName' => 'Submit Project Enquiry Skill',
+                    'type' => 'text/markdown; profile="urn:air:agent-skills"',
+                    'url' => $base . '/.well-known/agent-skills/submit-project-enquiry/SKILL.md',
+                    'representativeQueries' => [
+                        'Prepare industrial factory project specs for a Blinzone enquiry',
+                        'Check Indian state, city, and project scope fields for quotes',
                     ],
                 ],
             ],

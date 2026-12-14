@@ -45,6 +45,7 @@ class AgentNegotiationAndLinks
     private function appendDiscoveryLinkHeaders(Response $response): void
     {
         $links = [
+            '</.well-known/ard.json>; rel="ard"',
             '</.well-known/api-catalog>; rel="api-catalog"',
             '</docs/api>; rel="service-doc"',
             '</openapi.json>; rel="service-desc"',

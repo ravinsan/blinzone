@@ -70,11 +70,11 @@
     </div>
 
     {{-- Row 2 (Desktop): Categories + All Services + Search --}}
-    <div class="mx-auto hidden min-h-[42px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:flex lg:px-8">
+    <div class="mx-auto hidden h-[42px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:flex lg:px-8">
         <nav
             data-category-nav
             aria-label="Factory and industrial service categories"
-            class="relative flex min-w-0 flex-1 flex-wrap items-center gap-x-6 overflow-visible text-sm font-semibold text-[lab(11_5.92_-30.18)]"
+            class="relative flex h-[42px] min-w-0 flex-1 flex-nowrap items-center gap-x-6 overflow-hidden text-sm font-semibold text-[lab(11_5.92_-30.18)]"
         >
             @foreach($headerCategories as $index => $category)
                 <div

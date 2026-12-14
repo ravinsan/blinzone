@@ -25,7 +25,8 @@
     <meta name="robots" content="{{ $noIndex ? 'noindex, nofollow' : 'index, follow' }}">
     <link rel="canonical" href="{{ $metaCanonical }}">
 
-    {{-- Search for Agents Discovery Metadata --}}
+    {{-- Search for Agents & ARD Discovery Metadata --}}
+    <link rel="ard" href="{{ url('/.well-known/ard.json') }}" type="application/ai-catalog+json">
     <meta name="agent:endpoint" content="{{ url('/.well-known/search?q={query}') }}">
     <meta name="agent:method" content="GET">
     <meta name="agent:instructions" content="Search Blinzone industrial services, factory construction categories, and maintenance offerings using the q parameter.">
