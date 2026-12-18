@@ -39,6 +39,9 @@ class VendorController extends Controller
                     $q->where('business_name', 'like', "%{$search}%")
                         ->orWhere('owner_name', 'like', "%{$search}%")
                         ->orWhere('phone', 'like', "%{$search}%")
+                        ->orWhere('pin_code', 'like', "%{$search}%")
+                        ->orWhere('service_area', 'like', "%{$search}%")
+                        ->orWhere('local_address', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%");
                 });
             }
