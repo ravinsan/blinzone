@@ -10,6 +10,9 @@ class Vendor extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const SERVICE_AREA_PAN_INDIA = 1;
+    public const SERVICE_AREA_LOCAL = 2;
+
     protected $fillable = [
         'user_id',
         'business_name',
@@ -26,7 +29,14 @@ class Vendor extends Model
         'delivery_free_km',
         'delivery_charge_per_km',
         'delivery_time',
+        'service_area',
+        'pin_code',
+        'local_address',
         'status'
+    ];
+
+    protected $casts = [
+        'service_area' => 'integer',
     ];
 
     // Vendor belongs to User

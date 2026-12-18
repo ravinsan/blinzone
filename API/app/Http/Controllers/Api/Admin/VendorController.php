@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class VendorController extends Controller
@@ -87,6 +88,8 @@ class VendorController extends Controller
                 'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048'    
             ]);
 
+            $serviceAreaData = $this->validatedServiceAreaData($request);
+
             $password = 12345678;
             $data = [
                 'user_id'=> Auth::user()->id,
@@ -103,6 +106,7 @@ class VendorController extends Controller
                 'delivery_free_km' => $request->delivery_free_km,
                 'delivery_charge_per_km' => $request->delivery_charge_per_km,
                 'delivery_time' => $request->delivery_time,
+                ...$serviceAreaData,
                 'status' => $request->has('status') ? $request->status : true,
             ];
 
@@ -187,6 +191,7 @@ class VendorController extends Controller
             ]);
 
             $categoryAssignments = $this->validatedCategoryAssignments($request);
+            $serviceAreaData = $this->validatedServiceAreaData($request, $vendor);
             $data = [];
 
             if ($request->has('business_name')) {
@@ -221,6 +226,9 @@ class VendorController extends Controller
             }
             if ($request->has('delivery_time')) {
                 $data['delivery_time'] = $request->delivery_time;
+            }
+            if (!empty($serviceAreaData)) {
+                $data = array_merge($data, $serviceAreaData);
             }
             if ($request->has('status')) {
                 $data['status'] = $request->status;
@@ -390,5 +398,68 @@ class VendorController extends Controller
     {
         $vendor->vendorCategories()->delete();
         $vendor->vendorCategories()->createMany($assignments);
+    }
+
+    private function validatedServiceAreaData(Request $request, ?Vendor $existing = null): array
+    {
+        $hasAreaFields = $request->hasAny(['service_area', 'pin_code', 'local_address']);
+        if ($existing !== null && !$hasAreaFields) {
+            return [];
+        }
+
+        $serviceAreaInput = $request->has('service_area')
+            ? $request->input('service_area')
+            : ($existing?->service_area ?? Vendor::SERVICE_AREA_PAN_INDIA);
+
+        $rawPinCode = $request->has('pin_code')
+            ? $request->input('pin_code')
+            : $existing?->pin_code;
+        $rawLocalAddress = $request->has('local_address')
+            ? $request->input('local_address')
+            : $existing?->local_address;
+
+        $isLocal = (int) $serviceAreaInput === Vendor::SERVICE_AREA_LOCAL;
+
+        $validated = Validator::make(
+            [
+                'service_area' => $serviceAreaInput,
+                'pin_code' => is_string($rawPinCode) ? trim($rawPinCode) : $rawPinCode,
+                'local_address' => is_string($rawLocalAddress) ? trim($rawLocalAddress) : $rawLocalAddress,
+            ],
+            [
+                'service_area' => [
+                    'required',
+                    'integer',
+                    Rule::in([Vendor::SERVICE_AREA_PAN_INDIA, Vendor::SERVICE_AREA_LOCAL]),
+                ],
+                'pin_code' => [
+                    Rule::requiredIf($isLocal),
+                    'nullable',
+                    'string',
+                    'max:100',
+                ],
+                'local_address' => [
+                    Rule::requiredIf($isLocal),
+                    'nullable',
+                    'string',
+                    'max:1000',
+                ],
+            ]
+        )->validate();
+
+        $serviceArea = (int) $validated['service_area'];
+        if ($serviceArea === Vendor::SERVICE_AREA_PAN_INDIA) {
+            return [
+                'service_area' => Vendor::SERVICE_AREA_PAN_INDIA,
+                'pin_code' => null,
+                'local_address' => null,
+            ];
+        }
+
+        return [
+            'service_area' => Vendor::SERVICE_AREA_LOCAL,
+            'pin_code' => (string) $validated['pin_code'],
+            'local_address' => (string) $validated['local_address'],
+        ];
     }
 }

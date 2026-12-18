@@ -87,9 +87,9 @@ class UserController extends Controller
 
     public function update(Request $request, User $User)
     {
-        $this->validate($request, [
-            'name'=>'required',
-        ]);
+        // $this->validate($request, [
+        //     'name'=>'required',
+        // ]);
 
 
         $data = Arr::except($request->all(), ['email']);

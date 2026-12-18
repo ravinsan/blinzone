@@ -59,7 +59,7 @@ class ServiceController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'vendor_id'          => 'required|integer|exists:vendors,id',
+            'vendor_id'          => 'nullable|integer|exists:vendors,id',
             'category_id'        => 'required|integer|exists:categories,id',
             'unit_id'            => 'nullable|integer|exists:units,id',
             'name'               => 'required|string|max:255',
@@ -137,7 +137,7 @@ class ServiceController extends Controller
         }
 
         $data = $request->validate([
-            'vendor_id'          => 'sometimes|required|integer|exists:vendors,id',
+            'vendor_id'          => 'sometimes|nullable|integer|exists:vendors,id',
             'category_id'        => 'sometimes|required|integer|exists:categories,id',
             'unit_id'            => 'sometimes|nullable|integer|exists:units,id',
             'name'               => 'sometimes|required|string|max:255',
