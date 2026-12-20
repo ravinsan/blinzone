@@ -50,6 +50,10 @@ class VendorController extends Controller
                 $query->where('status', $request->status);
             }
 
+            if ($request->has('service_area')) {
+                $query->where('service_area', $request->service_area);
+            }
+
             if ($request->filled('user_id')) {
                 $query->where('user_id', $request->user_id);
             }
