@@ -8,16 +8,16 @@ return [
     'icon' => '/logo/blinzone-icon.png',
     'og_image' => '/og/og-blinzone.png',
     'contact' => [
-        'email' => 'support@blinzone.com',
+        'email' => 'info@blinzone.com',
         'phone' => '+91 70115 56425',
         'whatsapp' => '7011556425',
         'whatsapp_url' => 'https://wa.me/917011556425',
         'address' => 'Greater Noida West, Gautam Budha Nagar, UP - 201009',
     ],
     'links' => [
-        'twitter' => 'https://twitter.com/blinzone',
-        'facebook' => 'https://facebook.com/blinzone',
-        'instagram' => 'https://instagram.com/blinzone',
+        'twitter' => 'https://www.instagram.com/blinzoneservices/',
+        'facebook' => 'https://www.facebook.com/profile.php?id=61597460804347',
+        'instagram' => 'https://www.instagram.com/blinzoneservices/',
         'linkedin' => 'https://linkedin.com/company/blinzone',
     ],
     'keywords' => [
