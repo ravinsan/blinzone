@@ -18,7 +18,7 @@ return [
         'twitter' => 'https://www.instagram.com/blinzoneservices/',
         'facebook' => 'https://www.facebook.com/profile.php?id=61597460804347',
         'instagram' => 'https://www.instagram.com/blinzoneservices/',
-        'linkedin' => 'https://linkedin.com/company/blinzone',
+        'linkedin' => 'https://www.linkedin.com/company/144282422/',
     ],
     'keywords' => [
         'factory construction',
