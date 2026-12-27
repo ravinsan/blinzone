@@ -10,7 +10,7 @@
 >
     <div class="mb-5">
         <h3 class="mt-1 text-xl font-bold text-indigo-950">
-            Discuss Your Factory Project
+            Discuss Your Project
         </h3>
     </div>
 

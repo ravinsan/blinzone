@@ -878,6 +878,47 @@ class SiteController extends Controller
         return view('pages.thank-you', ['seo' => $seo]);
     }
 
+    
+    public function factoryConstruction(): View
+    {
+        $seo = $this->buildSeo([
+            'title' => 'Factory Construction & Tin Shed Services in India | Blinzone',
+            'description' => 'Looking for factory construction services? Blinzone provides factory construction, industrial building, PEB structures and tin shed installation services across India.',
+            'keywords' => 'factory construction, factory construction company, industrial construction services, factory building construction, tin shed construction, PEB structure, industrial shed construction, factory setup services, factory contractors in India, Blinzone',
+            'canonical' => route('factory-construction'),
+            'noIndex' => false,
+        ]);
+
+        return view('pages.factory-construction', ['seo' => $seo]);
+    }
+
+    public function steelFabrication(): View
+    {
+        $seo = $this->buildSeo([
+            'title' => 'Industrial Steel Fabrication Services in India | Blinzone',
+            'description' => 'Blinzone offers professional industrial steel fabrication, structural steel work, welding, iron fabrication, shed fabrication and custom metal fabrication services across India.',
+            'keywords' => 'industrial steel fabrication, steel fabrication services, structural steel fabrication, industrial fabrication company, iron fabrication, metal fabrication, welding services, factory fabrication work, steel structure fabrication, industrial shed fabrication, Blinzone',
+            'canonical' => route('steel-fabrication'),
+            'noIndex' => false,
+        ]);
+        
+        return view('pages.steel-fabrication', ['seo' => $seo]);
+    }
+
+    public function boilerRepairAndMaintenance(): View
+    {
+        $seo = $this->buildSeo([
+            'title' => 'Industrial Boiler Repair & Maintenance Services | Blinzone',
+            'description' => 'Blinzone provides industrial boiler installation, boiler repair, preventive maintenance, servicing and industrial boiler maintenance solutions across India.',
+            'keywords' => 'industrial boiler repair, boiler maintenance services, boiler installation, boiler servicing, industrial boiler maintenance company, boiler repairing contractors, boiler inspection, boiler preventive maintenance, industrial boiler services in India, Blinzone',
+            'canonical' => route('boiler-repair-and-maintenance'),
+            'noIndex' => false,
+        ]);
+    
+        return view('pages.boiler-repair-and-maintenance', ['seo' => $seo]);
+    }
+
+
     public function sitemap(): Response
     {
         $baseUrl = rtrim(url('/'), '/');

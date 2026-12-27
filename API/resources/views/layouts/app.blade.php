@@ -64,6 +64,12 @@
     @endforeach
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+	<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W5DBK22W"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    </script>
 </head>
 <body class="min-h-full flex flex-col bg-white text-[lab(11_5.92_-30.18)] antialiased">
     @include('partials.header')

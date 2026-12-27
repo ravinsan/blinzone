@@ -22,6 +22,9 @@ Route::get('/privacy', [SiteController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [SiteController::class, 'terms'])->name('terms');
 Route::get('/vendor-registration', [SiteController::class, 'vendorRegistration'])->name('vendor.registration');
 Route::get('/thank-you', [SiteController::class, 'thankYou'])->name('thank-you');
+Route::get('factory-construction', [SiteController::class, 'factoryConstruction'])->name('factory-construction');
+Route::get('steel-fabrication', [SiteController::class, 'steelFabrication'])->name('steel-fabrication');
+Route::get('boiler-repair-and-maintenance', [SiteController::class, 'boilerRepairAndMaintenance'])->name('boiler-repair-and-maintenance');
 
 Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SiteController::class, 'robots'])->name('robots');
