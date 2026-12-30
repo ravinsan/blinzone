@@ -12,9 +12,21 @@
                         </a>
                     </li>
                     <li aria-hidden="true" class="text-zinc-400">/</li>
-                    <li aria-current="page" class="font-semibold text-indigo-950">
-                        {{ $selectedCategory->name ?? 'Factory services' }}
-                    </li>
+                    @if($selectedCategory && $selectedSubcategory)
+                        <li>
+                            <a href="{{ route('services.index', ['category' => $selectedCategory->slug]) }}" class="text-zinc-500 transition hover:text-blue-700">
+                                {{ $selectedCategory->name }}
+                            </a>
+                        </li>
+                        <li aria-hidden="true" class="text-zinc-400">/</li>
+                        <li aria-current="page" class="font-semibold text-indigo-950">
+                            {{ $selectedSubcategory->name }}
+                        </li>
+                    @else
+                        <li aria-current="page" class="font-semibold text-indigo-950">
+                            {{ $selectedCategory->name ?? 'Factory services' }}
+                        </li>
+                    @endif
                 </ol>
             </nav>
 
@@ -89,14 +101,17 @@
                         </p>
                         <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
                             <h1 class="text-2xl font-extrabold tracking-tight text-indigo-950 sm:text-3xl">
-                                {{ $selectedCategory->name }} factory work
+                                {{ $selectedSubcategory ? $selectedSubcategory->name : $selectedCategory->name . ' factory work' }}
                             </h1>
                             <a href="{{ route('contact') }}" class="text-sm font-semibold text-blue-700 transition hover:text-blue-900">
                                 Need help choosing?
                             </a>
                         </div>
+                        @php
+                            $activeCategoryDescription = trim((string) ($selectedSubcategory?->description ?: ($selectedCategory->description ?? '')));
+                        @endphp
                         <p class="mt-2 text-sm text-zinc-600">
-                            Explore {{ mb_strtolower($selectedCategory->name) }} providers for factory construction, facility setup, or ongoing industrial work.
+                            {{ $activeCategoryDescription !== '' ? $activeCategoryDescription : 'Explore ' . mb_strtolower($selectedCategory->name) . ' providers for factory construction, facility setup, or ongoing industrial work.' }}
                         </p>
                     </div>
 

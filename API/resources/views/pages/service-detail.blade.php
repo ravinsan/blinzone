@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $shortDescription = trim((string) ($service->shortDescription ?? ''));
+    $fullDescription = trim((string) ($service->description ?? ''));
+@endphp
 <div class="bg-white">
     <section class="bg-gradient-to-b from-blue-50 to-white">
         <div class="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6 sm:pb-12 lg:px-8">
@@ -36,7 +40,7 @@
                         {{ $service->name }}
                     </h1>
                     <p class="mt-4 max-w-xl text-base leading-7 text-zinc-600">
-                        Need {{ mb_strtolower($service->name) }} for your factory or facility? Share your project requirements and discuss next steps with our team.
+                        {{ $shortDescription !== '' ? $shortDescription : 'Need ' . mb_strtolower($service->name) . ' for your factory or facility? Share your project requirements and discuss next steps with our team.' }}
                     </p>
 
                     <div class="mt-7 flex flex-wrap gap-3">
@@ -76,6 +80,22 @@
             </div>
         </div>
     </section>
+
+    @if($fullDescription !== '')
+        <section aria-labelledby="service-overview-heading" class="mx-auto max-w-7xl px-4 pt-6 pb-2 sm:px-6 sm:pt-8 lg:px-8">
+            <div class="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-6 sm:p-8">
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">
+                    Service overview
+                </p>
+                <h2 id="service-overview-heading" class="mt-2 text-xl font-extrabold tracking-tight text-indigo-950 sm:text-2xl">
+                    About {{ $service->name }}
+                </h2>
+                <div class="mt-4 text-sm leading-7 text-zinc-700 sm:text-base">
+                    {!! nl2br(e($fullDescription)) !!}
+                </div>
+            </div>
+        </section>
+    @endif
 
     <section aria-labelledby="consultation-section-heading" class="mx-auto max-w-7xl px-4 pt-8 pb-4 sm:px-6 sm:pt-12 sm:pb-6 lg:px-8">
         <div class="grid items-start gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">

@@ -217,8 +217,11 @@
                         <h2 class="text-xl font-extrabold tracking-tight text-[lab(11_5.92_-30.18)] sm:text-2xl">
                             {{ $category->name }}
                         </h2>
+                        @php
+                            $categoryDescription = trim((string) ($category->description ?? ''));
+                        @endphp
                         <p class="mt-1 text-sm text-zinc-500">
-                            Explore {{ mb_strtolower($category->name) }} providers for factory construction, facility setup, and ongoing industrial work.
+                            {{ $categoryDescription !== '' ? $categoryDescription : 'Explore ' . mb_strtolower($category->name) . ' providers for factory construction, facility setup, and ongoing industrial work.' }}
                         </p>
                     </div>
                     <a

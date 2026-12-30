@@ -54,7 +54,7 @@ class SiteController extends Controller
                     'seo:id,page_id,meta_title,meta_keyword,meta_description',
                     'services' => function ($query) {
                         $query->select('id', 'category_id', 'subcategory_id', 'name', 'slug', 'short_description', 'description', 'image')
-                            ->with('subcategory:id,name,slug')
+                            ->with('subcategory:id,name,slug,image,description')
                             ->where('status', 1)
                             ->where('is_verified', 1)
                             ->orderBy('sort_order', 'asc')
@@ -110,8 +110,8 @@ class SiteController extends Controller
                             'id' => (string) ($relSub->id ?? 'sub-' . $subSlug),
                             'name' => $subName,
                             'slug' => $subSlug,
-                            'image' => null,
-                            'description' => '',
+                            'image' => self::resolveImageUrl($relSub->image ?? null),
+                            'description' => (string) ($relSub->description ?? ''),
                         ];
                     }
 
@@ -253,6 +253,7 @@ class SiteController extends Controller
                 'id' => $category->id,
                 'name' => $category->name,
                 'slug' => $category->slug,
+                'description' => $category->description ?? '',
                 'services' => array_slice($category->services, 0, 10),
             ];
         }
@@ -361,22 +362,63 @@ class SiteController extends Controller
 
         if ($selectedCategory) {
             $catSeo = $selectedCategory->seo;
-            $seoOverrides['title'] = ($catSeo && $catSeo->meta_title)
-                ? $catSeo->meta_title
-                : "{$selectedCategory->name} Factory & Industrial Services";
-            $seoOverrides['description'] = ($catSeo && $catSeo->meta_description)
-                ? $catSeo->meta_description
-                : 'Explore ' . mb_strtolower($selectedCategory->name) . ' providers for factory construction, facility setup, and ongoing industrial work with Blinzone.';
-            $seoOverrides['keywords'] = ($catSeo && $catSeo->meta_keyword)
-                ? $catSeo->meta_keyword
-                : implode(', ', [
-                    $selectedCategory->name,
-                    "{$selectedCategory->name} factory services",
-                    'industrial projects',
-                    'Blinzone',
-                ]);
-            if ($selectedCategory->image) {
-                $seoOverrides['ogImage'] = $selectedCategory->image;
+            $subSeo = null;
+            if ($selectedSubcategory && is_numeric($selectedSubcategory->id)) {
+                try {
+                    $subSeo = SEO::where('page_id', (int) $selectedSubcategory->id)
+                        ->where('page_type', 1)
+                        ->first(['meta_title', 'meta_keyword', 'meta_description']);
+                } catch (\Throwable) {
+                    $subSeo = null;
+                }
+            }
+
+            if ($selectedSubcategory) {
+                $subDesc = trim((string) ($selectedSubcategory->description ?? ''));
+                $catDesc = trim((string) ($selectedCategory->description ?? ''));
+                $seoOverrides['title'] = ($subSeo && $subSeo->meta_title)
+                    ? $subSeo->meta_title
+                    : "{$selectedSubcategory->name} - {$selectedCategory->name} Services";
+                $seoOverrides['description'] = ($subSeo && $subSeo->meta_description)
+                    ? $subSeo->meta_description
+                    : ($subDesc !== ''
+                        ? $subDesc
+                        : ($catDesc !== ''
+                            ? $catDesc
+                            : 'Explore ' . mb_strtolower($selectedSubcategory->name) . ' providers under ' . mb_strtolower($selectedCategory->name) . ' with Blinzone.'));
+                $seoOverrides['keywords'] = ($subSeo && $subSeo->meta_keyword)
+                    ? $subSeo->meta_keyword
+                    : implode(', ', [
+                        $selectedSubcategory->name,
+                        $selectedCategory->name,
+                        "{$selectedSubcategory->name} factory services",
+                        'industrial projects',
+                        'Blinzone',
+                    ]);
+                if ($selectedSubcategory->image || $selectedCategory->image) {
+                    $seoOverrides['ogImage'] = $selectedSubcategory->image ?: $selectedCategory->image;
+                }
+            } else {
+                $catDesc = trim((string) ($selectedCategory->description ?? ''));
+                $seoOverrides['title'] = ($catSeo && $catSeo->meta_title)
+                    ? $catSeo->meta_title
+                    : "{$selectedCategory->name} Factory & Industrial Services";
+                $seoOverrides['description'] = ($catSeo && $catSeo->meta_description)
+                    ? $catSeo->meta_description
+                    : ($catDesc !== ''
+                        ? $catDesc
+                        : 'Explore ' . mb_strtolower($selectedCategory->name) . ' providers for factory construction, facility setup, and ongoing industrial work with Blinzone.');
+                $seoOverrides['keywords'] = ($catSeo && $catSeo->meta_keyword)
+                    ? $catSeo->meta_keyword
+                    : implode(', ', [
+                        $selectedCategory->name,
+                        "{$selectedCategory->name} factory services",
+                        'industrial projects',
+                        'Blinzone',
+                    ]);
+                if ($selectedCategory->image) {
+                    $seoOverrides['ogImage'] = $selectedCategory->image;
+                }
             }
         }
 
@@ -434,8 +476,11 @@ class SiteController extends Controller
         }
 
         $title = $dbSeo?->meta_title ?: "{$matchedService->name} | Factory & Industrial Work";
+        $shortDesc = trim((string) ($matchedService->shortDescription ?? ''));
         $description = $dbSeo?->meta_description
-            ?: "Explore {$matchedService->name} from {$matchedCategory->name} providers for factory and industrial projects with Blinzone.";
+            ?: ($shortDesc !== ''
+                ? $shortDesc
+                : "Explore {$matchedService->name} from {$matchedCategory->name} providers for factory and industrial projects with Blinzone.");
         $keywords = $dbSeo?->meta_keyword ?: implode(', ', array_filter([
             $matchedService->name,
             $matchedCategory->name,
