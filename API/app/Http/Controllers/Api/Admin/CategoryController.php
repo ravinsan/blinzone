@@ -44,8 +44,14 @@ class CategoryController extends Controller
             }
 
             // Parent category filter
-            if ($request->filled('parent_id')) {
-                $query->where('parent_id', $request->parent_id);
+            if ($request->has('parent_id') && $request->parent_id !== null && $request->parent_id !== '') {
+                if ((string) $request->parent_id === '0') {
+                    $query->where(function ($q) {
+                        $q->where('parent_id', 0)->orWhereNull('parent_id');
+                    });
+                } else {
+                    $query->where('parent_id', $request->parent_id);
+                }
             }
 
             /** @var LengthAwarePaginator $categories */
